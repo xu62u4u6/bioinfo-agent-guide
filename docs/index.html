@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生醫資訊 AI Agent 實戰手冊｜給實驗室的互動閱讀版</title>
+  <meta name="description" content="給生醫資訊研究人員的 AI Agent 進階協作手冊：從對話寫程式升級為防暗中算錯、可隔離並行的工程工作流。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --text-light: #64748B;
+      --accent: #0F766E;
+      --accent-hover: #115E59;
+      --accent-tint: #F0FDFA;
+      --accent-border: #99F6E4;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FDE68A;
+      --err: #B91C1C;
+      --err-bg: #FEF2F2;
+      --err-border: #FECACA;
+      --pass: #15803D;
+      --pass-bg: #F0FDF4;
+      --pass-border: #BBF7D0;
+      --font-sans: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 8px;
+      --max-w: 980px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    a:focus-visible, button:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    code, pre {
+      font-family: var(--font-mono);
+    }
+
+    code {
+      font-size: 0.875em;
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* Top Sticky Navigation */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-main);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px 0;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .nav-links a.nav-pill {
+      color: var(--accent);
+      background-color: var(--accent-tint);
+      border: 1px solid var(--accent-border);
+      font-weight: 600;
+    }
+
+    .nav-links a.nav-pill:hover {
+      background-color: #CCFBF1;
+      color: var(--accent-hover);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 32px 20px 72px;
+    }
+
+    .section-block {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 28px;
+    }
+
+    .hero-block {
+      border-top: 4px solid var(--accent);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.85rem;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .lead {
+      margin: 0 0 24px;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.4rem;
+      line-height: 1.35;
+      color: var(--text-main);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .chapter-tag {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      background-color: var(--accent-tint);
+      border: 1px solid var(--accent-border);
+      padding: 2px 8px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .section-desc {
+      margin: 0 0 24px;
+      color: var(--text-muted);
+    }
+
+    h3 {
+      margin: 28px 0 12px;
+      font-size: 1.125rem;
+      color: var(--text-main);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    /* Quick Pain Filter & Table */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .filter-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .filter-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      background-color: var(--bg-page);
+      font-weight: 600;
+      color: var(--text-main);
+      font-size: 0.875rem;
+      white-space: nowrap;
+    }
+
+    .pain-row[hidden] {
+      display: none;
+    }
+
+    .pain-row:hover td {
+      background-color: var(--bg-page);
+    }
+
+    .jump-link {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    /* SVG Diagram Container */
+    .diagram-frame {
+      margin: 20px 0 24px;
+      padding: 16px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+
+    .diagram-frame svg {
+      display: block;
+      width: 100%;
+      max-width: 860px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin: 10px 0 0;
+      font-size: 0.875rem;
+      color: var(--text-light);
+      text-align: left;
+    }
+
+    /* Two-column Comparison */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 18px 0;
+    }
+
+    .split-pane {
+      padding: 16px 18px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-page);
+    }
+
+    .split-pane.pane-bad {
+      background-color: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    .split-pane.pane-good {
+      background-color: var(--accent-tint);
+      border-color: var(--accent-border);
+    }
+
+    .pane-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .pane-bad .pane-label {
+      background-color: #FEE2E2;
+      color: var(--err);
+    }
+
+    .pane-good .pane-label {
+      background-color: #CCFBF1;
+      color: var(--accent-hover);
+    }
+
+    .split-pane ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .split-pane li {
+      margin-bottom: 6px;
+    }
+
+    /* Callout / Notice */
+    .callout {
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background-color: var(--accent-tint);
+      border-radius: 0 6px 6px 0;
+      margin: 18px 0;
+      font-size: 0.95rem;
+    }
+
+    .callout.callout-warn {
+      border-left-color: var(--warn);
+      background-color: var(--warn-bg);
+    }
+
+    /* Code / Prompt Copy Box */
+    .prompt-box {
+      margin: 16px 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background-color: #FFFFFF;
+    }
+
+    .prompt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      background-color: var(--bg-page);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .prompt-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      background-color: #FFFFFF;
+      border: 1px solid var(--accent-border);
+      border-radius: 5px;
+      padding: 4px 12px;
+      cursor: pointer;
+      min-height: 30px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background-color: var(--accent-tint);
+      border-color: var(--accent);
+    }
+
+    .copy-btn.copied {
+      background-color: var(--pass-bg);
+      color: var(--pass);
+      border-color: var(--pass-border);
+    }
+
+    .prompt-box pre {
+      margin: 0;
+      padding: 14px 16px;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--text-main);
+      background-color: #FFFFFF;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Action CTA Button */
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0 8px;
+      padding: 18px 20px;
+      background-color: var(--accent-tint);
+      border: 1px solid var(--accent-border);
+      border-radius: 6px;
+    }
+
+    .cta-text {
+      flex: 1 1 280px;
+      font-size: 0.95rem;
+    }
+
+    .cta-text strong {
+      display: block;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.925rem;
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      text-decoration: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      color: #FFFFFF;
+      text-decoration: none;
+    }
+
+    /* Chapter 4 Tabs */
+    .playbook-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .playbook-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+
+    .playbook-meta strong {
+      color: var(--text-main);
+    }
+
+    .trap-list {
+      margin: 12px 0 18px;
+      padding-left: 20px;
+    }
+
+    .trap-list li {
+      margin-bottom: 8px;
+    }
+
+    /* Chapter 5 Case Studies & Accordion Q&A */
+    .case-item {
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .case-item:first-of-type {
+      border-top: none;
+      padding-top: 6px;
+    }
+
+    .case-title {
+      margin: 0 0 10px;
+      font-size: 1.075rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .case-lesson {
+      margin: 10px 0 0;
+      font-size: 0.925rem;
+      color: var(--text-muted);
+    }
+
+    .qa-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .qa-list {
+      border-top: 1px solid var(--border);
+    }
+
+    details.qa-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    details.qa-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 4px;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    details.qa-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.qa-item summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+      line-height: 1.4;
+    }
+
+    details.qa-item[open] summary::after {
+      content: "−";
+    }
+
+    details.qa-item summary:hover {
+      color: var(--accent);
+    }
+
+    .qa-body {
+      padding: 0 4px 16px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .qa-body ul, .qa-body ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .qa-body li {
+      margin-bottom: 6px;
+    }
+
+    /* Footer */
+    footer {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px 48px;
+      color: var(--text-light);
+      font-size: 0.875rem;
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 10px 16px;
+        gap: 6px;
+      }
+      .nav-links {
+        width: 100%;
+      }
+      .container {
+        padding: 20px 14px 48px;
+      }
+      .section-block {
+        padding: 22px 16px;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+      h2 {
+        font-size: 1.22rem;
+        flex-wrap: wrap;
+      }
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="4 17 10 11 4 5"></polyline>
+          <line x1="12" y1="19" x2="20" y2="19"></line>
+        </svg>
+        <span>生醫資訊 AI Agent 手冊</span>
+      </a>
+      <nav class="nav-links" aria-label="章節導覽">
+        <a href="#ch1">1. 認識 Agent</a>
+        <a href="#ch2">2. 四層防錯</a>
+        <a href="#ch3">3. 挖懂參數</a>
+        <a href="#ch4">4. 七套模板</a>
+        <a href="#ch5">5. 案例與 Q&amp;A</a>
+        <a href="examples/vcf-params-explainer.html" class="nav-pill">VCF 互動圖解</a>
+        <a href="https://github.com/xu62u4u6/bioinfo-agent-guide" target="_blank" rel="noopener">Markdown 版</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- 開頭速查區 -->
+    <section class="section-block hero-block" aria-labelledby="hero-title">
+      <h1 id="hero-title">生醫資訊研究人員的 AI Agent 實戰手冊</h1>
+      <p class="lead">給實驗室同仁的圖文互動指南：從單線對話寫程式，升級成不猜錯環境、防暗中算錯統計、能開多視窗分工的日常工作流。</p>
+
+      <div class="filter-bar" role="group" aria-label="依問題類型篩選速查表">
+        <span class="filter-label">你現在卡在哪？</span>
+        <button type="button" class="filter-btn active" data-filter="all">全部狀況（7）</button>
+        <button type="button" class="filter-btn" data-filter="align">對齊與規則</button>
+        <button type="button" class="filter-btn" data-filter="science">防科學算錯</button>
+        <button type="button" class="filter-btn" data-filter="scale">失憶、大檔與並行</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>目前遇到的狀況</th>
+              <th>立刻採取的做法</th>
+              <th>直達位置</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="pain-row" data-cat="align">
+              <td>腦袋跑太快、指令太短，AI 常猜錯環境（Windows / WSL）或改錯檔案</td>
+              <td>照常丟碎片想法，尾端加「動手前先用 5 行複述」；看到跑偏立刻按鍵中斷</td>
+              <td><a href="#ch4" class="jump-link" data-tab="pb1">模板 1</a> ／ <a href="#case-4" class="jump-link">案例 4</a></td>
+            </tr>
+            <tr class="pain-row" data-cat="science">
+              <td>測試全綠、圖也畫得出來，卻擔心統計分母或欄位意思暗中算錯</td>
+              <td>開新對話叫 AI 當唯讀黑臉審查，再用幾 KB 合成陷阱資料實跑</td>
+              <td><a href="#ch4" class="jump-link" data-tab="pb2">模板 2</a> ／ <a href="#ch4" class="jump-link" data-tab="pb3">模板 3</a></td>
+            </tr>
+            <tr class="pain-row" data-cat="science">
+              <td>剛接手一個不熟的工具或 VCF 參數，怕直接叫 AI 寫腳本自己看不懂</td>
+              <td>先叫 AI 畫出流程圖和 1 頁互動小網頁，拉滑桿玩懂了再寫正式分析</td>
+              <td><a href="#ch3" class="jump-link">第 3 章</a> ／ <a href="examples/vcf-params-explainer.html" class="jump-link">VCF 實例</a></td>
+            </tr>
+            <tr class="pain-row" data-cat="scale">
+              <td>對話太長 AI 開始失憶、切回英文，或做到一半撞到額度限制</td>
+              <td>立刻叫停，照格式寫出 <code>HANDOFF.md</code> 交接檔後 <code>/clear</code> 開新視窗接手</td>
+              <td><a href="#ch4" class="jump-link" data-tab="pb4">模板 4</a> ／ <a href="#qa-4" class="jump-link" data-qa="qa-4">Q4</a></td>
+            </tr>
+            <tr class="pain-row" data-cat="scale">
+              <td>多開終端機改到同一份檔案撞車，或資料夾長滿廢棄 worktree</td>
+              <td>核心共用檔鎖單線；獨立任務集中放 <code>.worktrees/</code>，合併後立刻拆除</td>
+              <td><a href="#ch4" class="jump-link" data-tab="pb5">模板 5</a> ／ <a href="#case-3" class="jump-link">案例 3</a></td>
+            </tr>
+            <tr class="pain-row" data-cat="scale">
+              <td>叫 AI 直接讀幾 GB 的 VCF 或大量 log，Token 瞬間爆炸又很慢</td>
+              <td>先用 <code>head -n 20</code> 看表頭，改寫 Python／Bash 腳本掃全檔只印摘要</td>
+              <td><a href="#ch4" class="jump-link" data-tab="pb6">模板 6</a> ／ <a href="#qa-6" class="jump-link" data-qa="qa-6">Q6</a></td>
+            </tr>
+            <tr class="pain-row" data-cat="align">
+              <td><code>AGENTS.md</code> 越寫越長，AI 反而更常漏看裡面的規定</td>
+              <td>刪掉它讀程式就知道的廢話，壓進 200 行內；硬紅線交給 Hook 與測試擋</td>
+              <td><a href="#ch2" class="jump-link">第 2 章</a> ／ <a href="#qa-7" class="jump-link" data-qa="qa-7">Q7</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 第 1 章：從 LLM 到 AI Agent -->
+    <section id="ch1" class="section-block" aria-labelledby="ch1-title">
+      <h2><span class="chapter-tag">CH 01</span><span>從 LLM 到 AI Agent：它到底多會做什麼？</span></h2>
+      <p class="section-desc">很多人把 Claude Code 或 Codex 當成「貼在終端機裡的 ChatGPT」，這樣用其實浪費了八成威力。</p>
+
+      <p>純聊天模型（LLM）只是一個會文字接龍的大腦：你問一句、它回一段文字，它看不到你的資料夾，也不能幫你跑 <code>pytest</code>。當大腦接上「讀寫檔案、執行終端機指令、操作 Git」這些手腳，再加上「專案規則檔與對話脈絡」當記憶，它就變成了能自己拆步驟、試跑、看報錯再改到好的 <strong>AI Agent</strong>。</p>
+
+      <div class="diagram-frame">
+        <svg viewBox="0 0 840 310" role="img" aria-labelledby="svg1-title svg1-desc">
+          <title id="svg1-title">圖解 1：LLM 加上工具與記憶成為 AI Agent 運作循環</title>
+          <desc id="svg1-desc">左側列出 LLM 大腦、工具與記憶三個組成要件，右側展示看懂目標、排步驟、用工具、看結果、修正到完成的運作迴圈。</desc>
+          <defs>
+            <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+            </marker>
+            <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B" />
+            </marker>
+          </defs>
+
+          <!-- Left Ingredients -->
+          <rect x="20" y="24" width="220" height="72" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+          <text x="36" y="52" font-family="Noto Sans TC, sans-serif" font-size="15" font-weight="700" fill="#0F172A">LLM（文字接龍大腦）</text>
+          <text x="36" y="76" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#475569">理解需求、推理與生成程式</text>
+
+          <rect x="20" y="118" width="220" height="72" rx="6" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5" />
+          <text x="36" y="146" font-family="Noto Sans TC, sans-serif" font-size="15" font-weight="700" fill="#0F766E">工具（Agent 的手腳）</text>
+          <text x="36" y="170" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#475569">讀寫檔案 ／ 跑終端機 ／ Git</text>
+
+          <rect x="20" y="212" width="220" height="72" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+          <text x="36" y="240" font-family="Noto Sans TC, sans-serif" font-size="15" font-weight="700" fill="#0F172A">記憶（上下文與規則）</text>
+          <text x="36" y="264" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#475569">目前對話 ／ AGENTS.md ／ 筆記</text>
+
+          <!-- Connector to Loop -->
+          <path d="M 240 60 L 292 145" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4 3" fill="none" />
+          <path d="M 240 154 L 304 154" stroke="#0F766E" stroke-width="2" fill="none" marker-end="url(#arrow-teal)" />
+          <path d="M 240 248 L 292 165" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4 3" fill="none" />
+
+          <!-- Right Loop Box -->
+          <rect x="314" y="20" width="506" height="266" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" />
+          <text x="334" y="50" font-family="Noto Sans TC, sans-serif" font-size="15" font-weight="700" fill="#0F766E">AI Agent 自動迭代迴圈</text>
+
+          <!-- Step 1 -->
+          <rect x="334" y="74" width="136" height="58" rx="6" fill="#F8FAFC" stroke="#CBD5E1" />
+          <text x="402" y="99" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="600" fill="#0F172A">1. 看懂目標</text>
+          <text x="402" y="119" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#475569">對齊環境與範圍</text>
+
+          <line x1="470" y1="103" x2="496" y2="103" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arrow-teal)" />
+
+          <!-- Step 2 -->
+          <rect x="502" y="74" width="136" height="58" rx="6" fill="#F8FAFC" stroke="#CBD5E1" />
+          <text x="570" y="99" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="600" fill="#0F172A">2. 排定步驟</text>
+          <text x="570" y="119" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#475569">先讀檔再決定改法</text>
+
+          <line x1="638" y1="103" x2="664" y2="103" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arrow-teal)" />
+
+          <!-- Step 3 -->
+          <rect x="670" y="74" width="130" height="58" rx="6" fill="#F0FDFA" stroke="#0F766E" />
+          <text x="735" y="99" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="600" fill="#0F766E">3. 用工具實作</text>
+          <text x="735" y="119" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#475569">改程式並跑測試</text>
+
+          <!-- Down arrow from 3 to 4 -->
+          <line x1="735" y1="132" x2="735" y2="174" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arrow-teal)" />
+
+          <!-- Step 4 -->
+          <rect x="670" y="180" width="130" height="58" rx="6" fill="#F8FAFC" stroke="#CBD5E1" />
+          <text x="735" y="205" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="600" fill="#0F172A">4. 看執行結果</text>
+          <text x="735" y="225" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#475569">讀報錯與輸出數據</text>
+
+          <!-- Left arrow from 4 to 5 -->
+          <line x1="670" y1="209" x2="644" y2="209" stroke="#B45309" stroke-width="1.8" marker-end="url(#arrow-slate)" />
+
+          <!-- Step 5 -->
+          <rect x="502" y="180" width="136" height="58" rx="6" fill="#FFFBEB" stroke="#FDE68A" />
+          <text x="570" y="205" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="600" fill="#B45309">5. 修正錯誤</text>
+          <text x="570" y="225" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#475569">依實測改進並重跑</text>
+
+          <!-- Loop back 5 -> 3 -->
+          <path d="M 570 180 L 570 156 L 700 156 L 700 136" stroke="#B45309" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arrow-slate)" />
+
+          <!-- Left arrow from 5/4 path to 6 -->
+          <line x1="502" y1="209" x2="476" y2="209" stroke="#15803D" stroke-width="1.8" marker-end="url(#arrow-teal)" />
+
+          <!-- Step 6 -->
+          <rect x="334" y="180" width="136" height="58" rx="6" fill="#F0FDF4" stroke="#BBF7D0" />
+          <text x="402" y="205" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="600" fill="#15803D">6. 驗證完成</text>
+          <text x="402" y="225" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#475569">交出改動與實測報告</text>
+        </svg>
+        <p class="diagram-caption">圖 1：純聊天只能停在「給你建議」，AI Agent 則能自己跑測試、看錯誤訊息並來回修正。</p>
+      </div>
+
+      <h3>重心轉移：你是實驗室的技術負責人，不是打字員</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>工作環節</th>
+              <th>自己從頭寫程式</th>
+              <th>跟 AI Agent 協作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>花最多時間的地方</strong></td>
+              <td>查語法、調 pandas 欄位對齊、修環境與小 typo</td>
+              <td>開工前說清楚邊界、設計測試陷阱、審查科學推論</td>
+            </tr>
+            <tr>
+              <td><strong>最容易翻車的地方</strong></td>
+              <td>寫太慢、臨時改版忘記備份上一版</td>
+              <td>沒講清楚前提讓它用猜的、程式沒報錯卻暗中算錯</td>
+            </tr>
+            <tr>
+              <td><strong>人必須親自把關的事</strong></td>
+              <td>全部自己寫、自己看</td>
+              <td>統計分母、對照組設計、排除樣本條件、最終合併放行</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>為什麼一定要用 Git？給實驗室的救命對比</h3>
+      <p>讓 AI 直接改本機檔案最怕的事，是它一次改動十幾個地方後反而跑壞了，你卻回不去原本能跑的版本。Git 不是工程師的儀式感，而是讓你敢大膽讓 AI 動手的「時間機器」。</p>
+
+      <div class="split-grid">
+        <div class="split-pane pane-bad">
+          <span class="pane-label">沒有 Git 的複製貼上地獄</span>
+          <ul>
+            <li>資料夾裡堆滿 <code>merge_vcf_v1.py</code>、<code>merge_vcf_final.py</code>、<code>merge_vcf_final2_ultra.py</code></li>
+            <li>AI 順手改壞其中一版，完全比對不出剛才到底改了哪三行</li>
+            <li>跑實驗寫論文時，根本不敢確定圖表是哪個檔案產出的</li>
+          </ul>
+        </div>
+        <div class="split-pane pane-good">
+          <span class="pane-label">用 Git 管理單一檔案歷史</span>
+          <ul>
+            <li>專案裡永遠只有一支乾淨的 <code>merge_vcf.py</code></li>
+            <li>每次測試通過就存一個快照（<code>git commit</code>），改壞一秒 <code>git checkout</code> 復原</li>
+            <li>打開 <code>git diff</code> 一眼看清 AI 到底改了哪幾行，審查不費力</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 2 章：規則檔、Skill、Hook 怎麼分工？ -->
+    <section id="ch2" class="section-block" aria-labelledby="ch2-title">
+      <h2><span class="chapter-tag">CH 02</span><span>規則檔、Skill、Hook 怎麼分工？</span></h2>
+      <p class="section-desc">很多人把所有規矩都寫進 <code>AGENTS.md</code> 或 <code>CLAUDE.md</code>，結果寫到五百行後 AI 反而天天違規——因為重點被稀釋了。</p>
+
+      <p>想讓 AI 乖乖遵守實驗室規矩，不能只靠「用文字拜託它記住」，要像蓋安全網一樣把防線分成四層：能用程式和工具強制擋住的，絕對不要只寫在說明文字裡。</p>
+
+      <div class="diagram-frame">
+        <svg viewBox="0 0 840 300" role="img" aria-labelledby="svg2-title svg2-desc">
+          <title id="svg2-title">圖解 2：由硬到軟的四層防錯架構</title>
+          <desc id="svg2-desc">從最上層強制力最強的資料結構與型別防呆，往下依序為自動測試與 Hook 硬擋、幾 KB 合成資料實跑，以及最底層的 AGENTS.md 精簡規則。</desc>
+
+          <!-- Strength Arrow on Left -->
+          <line x1="48" y1="36" x2="48" y2="264" stroke="#0F766E" stroke-width="2" />
+          <polygon points="48,24 42,38 54,38" fill="#0F766E" />
+          <text x="48" y="18" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#0F766E">防錯力最強</text>
+          <text x="48" y="284" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#64748B">靠記憶／最軟</text>
+
+          <!-- Layer 1 -->
+          <rect x="96" y="26" width="716" height="54" rx="6" fill="#0F766E" />
+          <text x="118" y="50" font-family="Noto Sans TC, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">第 1 層：資料結構與型別防呆（最硬）</text>
+          <text x="118" y="70" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#CCFBF1">固定欄位 schema、enum、型別檢查——寫錯根本無法通過編譯或讀取</text>
+
+          <!-- Layer 2 -->
+          <rect x="96" y="92" width="716" height="54" rx="6" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5" />
+          <text x="118" y="116" font-family="Noto Sans TC, sans-serif" font-size="15" font-weight="700" fill="#0F766E">第 2 層：Lint ／ pytest ／ Hook 自動硬擋</text>
+          <text x="118" y="136" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#475569">不靠 AI 自覺；存檔、送出前或 CI 階段自動執行檢查並退回違規改動</text>
+
+          <!-- Layer 3 -->
+          <rect x="96" y="158" width="716" height="54" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+          <text x="118" y="182" font-family="Noto Sans TC, sans-serif" font-size="15" font-weight="700" fill="#0F172A">第 3 層：幾 KB 合成陷阱資料實跑驗證</text>
+          <text x="118" y="202" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#475569">專門構造「高 DP 但 AD=1」「跨樣本混用」等小假資料實測，抓沒報錯卻暗中算錯</text>
+
+          <!-- Layer 4 -->
+          <rect x="96" y="224" width="716" height="54" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="5 3" />
+          <text x="118" y="248" font-family="Noto Sans TC, sans-serif" font-size="15" font-weight="700" fill="#475569">第 4 層：AGENTS.md 精簡文字規則（壓在 200 行內）</text>
+          <text x="118" y="268" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#64748B">只寫工具抓不到、讀程式也猜不到的背景（例如：哪個 conda 環境、不可碰的原始資料夾）</text>
+        </svg>
+        <p class="diagram-caption">圖 2：越上層越不依賴模型「乖乖聽話」，出錯當場就擋下來；文字規則永遠只是最後一道補充。</p>
+      </div>
+
+      <h3>三種設定檔到底差在哪？</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>機制名稱</th>
+              <th>什麼時候載入或觸發？</th>
+              <th>適合放什麼內容？</th>
+              <th>常見誤區</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>AGENTS.md</code><br />（或 <code>CLAUDE.md</code>）</td>
+              <td><strong>每次開新對話都會載入</strong>，全程佔用上下文記憶</td>
+              <td>執行環境（WSL／conda／Docker）、最小測試指令、絕對不能改動的目錄（例如 <code>data/raw/</code>）</td>
+              <td>把整個專案樹狀圖、語法教學或單次踩坑全部塞進去，稀釋關鍵規則</td>
+            </tr>
+            <tr>
+              <td><code>Skill</code><br />（<code>SKILL.md</code>）</td>
+              <td><strong>用到特定任務時才按需載入</strong>，平時不佔注意力</td>
+              <td>特定工具的詳細流程與踩坑筆記（例如多 Caller VCF 合併規範、單細胞資料前處理標準）</td>
+              <td>把所有領域細節都放在根目錄規則檔，造成做前端或寫文件時也被迫讀生資細節</td>
+            </tr>
+            <tr>
+              <td><code>Hook</code></td>
+              <td><strong>設定事件時由系統自動執行</strong>（例如改檔後、commit 前），完全強制</td>
+              <td>格式化檢查、自動跑相關單元測試、擋掉直接寫入 <code>data/raw/</code> 或誤加敏感檔</td>
+              <td>明明能用兩行腳本擋下的格式紅線，卻在規則檔寫十次「拜託不要忘記」</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 第 3 章：遇到不懂的技術棧或參數怎麼挖？ -->
+    <section id="ch3" class="section-block" aria-labelledby="ch3-title">
+      <h2><span class="chapter-tag">CH 03</span><span>遇到不懂的技術棧或參數怎麼挖？</span></h2>
+      <p class="section-desc">剛接手生資分析或新套件時，最危險的做法是「看不懂參數就直接叫 AI 寫出整支腳本並拿去跑論文數據」。</p>
+
+      <p>正確做法剛好相反：先叫 AI 把它變成你玩得懂的「互動式白話圖解小網頁」。你親自拉過滑桿、看懂哪個參數開大開小會發生什麼事，再讓它寫正式分析腳本，這樣整條分析管線的控制權才會留在你手上。</p>
+
+      <div class="diagram-frame">
+        <svg viewBox="0 0 840 164" role="img" aria-labelledby="svg3-title svg3-desc">
+          <title id="svg3-title">圖解 3：用互動小網頁挖懂陌生參數的四步循環</title>
+          <desc id="svg3-desc">第一步遇到不懂的參數或工具，第二步叫 AI 畫出流程圖與互動範例 HTML，第三步自己動手調整滑桿看懂邊界陷阱，第四步才叫 AI 寫正式腳本。</desc>
+          <defs>
+            <marker id="arrow-ch3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+            </marker>
+          </defs>
+
+          <rect x="16" y="32" width="176" height="96" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+          <text x="104" y="64" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">1. 遇到不懂的參數</text>
+          <text x="104" y="88" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">例如 VCF 的 DP / AD / AF</text>
+          <text x="104" y="108" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">或 DESeq2 對比設定</text>
+
+          <line x1="192" y1="80" x2="220" y2="80" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-ch3)" />
+
+          <rect x="226" y="32" width="176" height="96" rx="6" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5" />
+          <text x="314" y="64" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#0F766E">2. 叫 AI 做互動圖解</text>
+          <text x="314" y="88" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">產出單頁 HTML</text>
+          <text x="314" y="108" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">含流程圖＋白話字典</text>
+
+          <line x1="402" y1="80" x2="430" y2="80" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-ch3)" />
+
+          <rect x="436" y="32" width="176" height="96" rx="6" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5" />
+          <text x="524" y="64" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#B45309">3. 自己滑桿玩懂它</text>
+          <text x="524" y="88" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">親眼看懂門檻怎麼篩選</text>
+          <text x="524" y="108" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">並抓出常見筆誤陷阱</text>
+
+          <line x1="612" y1="80" x2="640" y2="80" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-ch3)" />
+
+          <rect x="646" y="32" width="176" height="96" rx="6" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.5" />
+          <text x="734" y="64" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#15803D">4. 再寫正式腳本</text>
+          <text x="734" y="88" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">人懂規則後才下指令</text>
+          <text x="734" y="108" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">並同步把陷阱寫成測試</text>
+        </svg>
+        <p class="diagram-caption">圖 3：先看懂再自動化，只要多花三分鐘做互動小範例，就能省掉後續重跑整套分析的時間。</p>
+      </div>
+
+      <div class="prompt-box">
+        <div class="prompt-header">
+          <span class="prompt-title">一鍵複製指令：叫 AI 幫你做互動圖解教學頁</span>
+          <button type="button" class="copy-btn" data-copy-target="prompt-ch3">複製模板</button>
+        </div>
+        <pre id="prompt-ch3">我現在對 &lt;工具或統計步驟名稱，例如 DESeq2 對比設定 / STAR 比對參數&gt; 還不夠熟，先不要寫正式分析腳本。
+請幫我做一個單頁、不需要安裝套件就能直接在瀏覽器打開的互動教學 HTML：
+1. 畫一張清楚的流程圖，說明輸入資料經過哪些步驟變成最終結果。
+2. 用台灣白話寫一張參數字典表，每個參數附上真實欄位片段舉例和新人最常搞錯的地方。
+3. 放 5–6 筆內建範例資料（至少包含 2 個容易悄悄算錯的邊界案例），做出滑桿或開關讓我即時看到「調高或調低這個參數後，哪幾筆會被留住、哪幾筆會被濾掉」。</pre>
+      </div>
+
+      <div class="cta-row">
+        <div class="cta-text">
+          <strong>想直接看成品長什麼樣子？</strong>
+          <span>我們用上面的指令，模擬新人看不懂體細胞突變 VCF 的 <code>DP</code>、<code>AD</code>、<code>AF</code> 與多 Caller 合併門檻時做出了一頁互動實例——裡面還藏了一個會讓假陽性偷渡過關的經典筆誤開關。</span>
+        </div>
+        <a href="examples/vcf-params-explainer.html" class="btn-primary">打開實戰示範：VCF 過濾參數與多 Caller 合併互動圖解</a>
+      </div>
+    </section>
+
+    <!-- 第 4 章：7 套進階實戰工作流 -->
+    <section id="ch4" class="section-block" aria-labelledby="ch4-title">
+      <h2><span class="chapter-tag">CH 04</span><span>7 套進階實戰工作流（可直接複製）</span></h2>
+      <p class="section-desc">挑你現在最常遇到的狀況切換分頁，複製框裡的指令貼進 Claude Code 或 Codex 就能用。</p>
+
+      <div class="playbook-tabs" role="tablist" aria-label="七套實戰工作流模板">
+        <button type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-pb1" id="tab-pb1">1. 動手前先複述</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-pb2" id="tab-pb2">2. 唯讀黑臉審查</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-pb3" id="tab-pb3">3. 合成陷阱測試</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-pb4" id="tab-pb4">4. 交接檔防失憶</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-pb5" id="tab-pb5">5. 跨模型與 Worktree</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-pb6" id="tab-pb6">6. 大檔腳本化</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-pb7" id="tab-pb7">7. 大目標配硬護欄</button>
+      </div>
+
+      <!-- Panel 1 -->
+      <div id="panel-pb1" class="tab-panel active" role="tabpanel" aria-labelledby="tab-pb1">
+        <div class="playbook-meta">
+          <span><strong>適用時機：</strong>打字很短、省略了環境背景（Windows 或 WSL），怕 AI 用猜的直接改錯目錄。</span>
+          <span><strong>核心做法：</strong>碎片想法照常丟，尾端固定加一句複述確認；看到跑偏當場按鍵喊停。</span>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span class="prompt-title">模板 1A：開工前對齊確認（動手前先叫它複述）</span>
+            <button type="button" class="copy-btn" data-copy-target="copy-pb1a">複製模板</button>
+          </div>
+          <pre id="copy-pb1a">先不要改任何檔案。
+用你自己的話（5 行內）複述：
+1. 你認為我要解決的核心問題是什麼
+2. 你打算動哪幾個檔案、哪個執行環境（例如 WSL / conda env / Docker / SLURM）
+3. 有哪些你還沒確認的假設或歧義
+等我回覆確認後再動手。</pre>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span class="prompt-title">模板 1B：看到跑偏時立刻中斷（Escape / Ctrl+C 後貼上）</span>
+            <button type="button" class="copy-btn" data-copy-target="copy-pb1b">複製模板</button>
+          </div>
+          <pre id="copy-pb1b">停。我是指 &lt;A 目標或環境&gt;，不是 &lt;B&gt;；先讀 &lt;@參考檔案路徑&gt;，用 3 行重新對齊再繼續。</pre>
+        </div>
+      </div>
+
+      <!-- Panel 2 -->
+      <div id="panel-pb2" class="tab-panel" role="tabpanel" aria-labelledby="tab-pb2">
+        <div class="playbook-meta">
+          <span><strong>適用時機：</strong>重要腳本準備出論文圖表，或 PR 已通過所有自動化測試準備合併主線。</span>
+          <span><strong>核心做法：</strong>另開一個全新乾淨的對話（最好換另一家模型）當黑臉，只許讀不許改。</span>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span class="prompt-title">模板 2：唯讀黑臉審查員（抓測試全綠背後的統計與科學錯）</span>
+            <button type="button" class="copy-btn" data-copy-target="copy-pb2">複製模板</button>
+          </div>
+          <pre id="copy-pb2">你是本次 PR / 分析腳本的「唯讀對抗式審查員」。
+嚴格規則：禁止修改、新增或刪除任何專案檔案，禁止執行 git commit / push / merge。
+
+請專門尋找「能執行、測試全綠、圖也畫得出來，但科學或統計意義錯誤」的問題：
+1. 統計假設、檢定分母、多重檢定校正（FDR）範圍或過濾順序是否被悄悄改變？
+2. 樣本 ID 對齊、空表、重複基因、遺失值或型別轉換是否會不報錯卻偷偷算錯？
+3. 請使用隔離目錄（例如 git archive 或獨立暫存測試腳本）實際跑測試驗證。
+4. 所有指出的問題都必須附上確切檔案路徑、行號與實測輸出證據，不得靠猜測下結論。</pre>
+        </div>
+      </div>
+
+      <!-- Panel 3 -->
+      <div id="panel-pb3" class="tab-panel" role="tabpanel" aria-labelledby="tab-pb3">
+        <div class="playbook-meta">
+          <span><strong>適用時機：</strong>審查 VCF／MAF 合併腳本、RNA-seq 過濾條件或跨工具表格串接流程。</span>
+          <span><strong>核心做法：</strong>別讓 AI 只用肉眼看程式說「沒問題」，叫它生出幾 KB 專門打穿邊界的假資料實際跑一遍。</span>
+        </div>
+        <p><strong>生資腳本必測 6 大陷阱清單：</strong></p>
+        <ol class="trap-list">
+          <li>高總深度 <code>DP</code> 但支持突變的 reads 只有 <code>AD=1</code>（專抓把 <code>AD</code> 寫成 <code>DP</code> 的筆誤）。</li>
+          <li>樣本 A 只有 Caller 1 抓到、樣本 B 只有 Caller 2 抓到（測有沒有誤把不同樣本當成同一樣本的 2-caller 共識）。</li>
+          <li>其中一個工具輸出 0 筆變異的空 VCF（只剩表頭時會不會整支當掉或漏表頭）。</li>
+          <li>不同工具的樣本欄名混用（例如 <code>NORMAL/TUMOR</code> 和 <code>CASE1_N/CASE1_T</code> 同時存在）。</li>
+          <li><code>chr1:900</code> 與 <code>chr1:10000</code> 排序邊界（抓出把染色體座標當文字排序而非數值排序）。</li>
+          <li>配對樣本與單一腫瘤樣本混出時，表頭欄數與資料列欄數是否對齊。</li>
+        </ol>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span class="prompt-title">模板 3：建立幾 KB 合成陷阱資料並在終端機實跑</span>
+            <button type="button" class="copy-btn" data-copy-target="copy-pb3">複製模板</button>
+          </div>
+          <pre id="copy-pb3">不要只用肉眼檢查 &lt;目標腳本路徑&gt;。
+請先在暫存隔離目錄建立一組總計幾 KB 的「微型合成陷阱測試資料」，必須涵蓋以下邊界：
+1. 高 DP 但 AD=1 的過濾陷阱
+2. 不同樣本各由不同 caller 檢出（防跨樣本假合併）
+3. 0 筆變異的空輸入檔
+4. 不同工具的樣本欄名混用（如 NORMAL/TUMOR vs 樣本前綴）
+5. chr1:900 vs chr1:10000 的排序／型別邊界
+6. 混合輸出時表頭與資料列欄數對齊
+
+請直接在終端機對目標腳本跑這組測試，逐項貼出實際輸出結果與對應的程式行號。</pre>
+        </div>
+      </div>
+
+      <!-- Panel 4 -->
+      <div id="panel-pb4" class="tab-panel" role="tabpanel" aria-labelledby="tab-pb4">
+        <div class="playbook-meta">
+          <span><strong>適用時機：</strong>對話超過 10–15 輪開始忘記前面交代的條件、突然切英文，或額度快用完。</span>
+          <span><strong>核心做法：</strong>別在混亂的舊對話硬撐，先叫它把現況寫進交接檔，再乾淨重開一個新對話接力。</span>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span class="prompt-title">模板 4A：叫快失憶的舊對話寫出交接檔</span>
+            <button type="button" class="copy-btn" data-copy-target="copy-pb4a">複製模板</button>
+          </div>
+          <pre id="copy-pb4a">停止修改，不要再動任何程式碼。
+請把目前進度整理寫成 HANDOFF.md 交接檔，必須包含：
+1. 目前分支與已完成項目（附上已通過／失敗的實測指令與結果）
+2. 我提過但還沒改完的要求，以及已經踩過的坑與根因
+3. 絕對不能修改的目錄與禁止動作
+4. 下一個全新對話開工後第一個要讀的檔案與最小動作</pre>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span class="prompt-title">模板 4B：在全新對話精準接力</span>
+            <button type="button" class="copy-btn" data-copy-target="copy-pb4b">複製模板</button>
+          </div>
+          <pre id="copy-pb4b">請在目前分支 &lt;branch-name&gt; 接手下一步工作。
+動手改程式前，先依序讀取：
+1. AGENTS.md
+2. &lt;計畫檔路徑，例如 notes/topic/PLAN.md&gt;
+3. HANDOFF.md
+
+邊界限制：
+- 全程不要 git commit / push。
+- 不要修改 &lt;禁止目錄，例如 paper/ 或 data/raw/&gt; 內的任何檔案。
+
+完成後執行 &lt;測試指令，例如 pytest -q&gt;，回報測試數變化與未完成項。</pre>
+        </div>
+      </div>
+
+      <!-- Panel 5 -->
+      <div id="panel-pb5" class="tab-panel" role="tabpanel" aria-labelledby="tab-pb5">
+        <div class="playbook-meta">
+          <span><strong>適用時機：</strong>想查核某份 AI 檢查報告是不是在胡謅，或要同時開多個視窗做不同功能。</span>
+          <span><strong>核心做法：</strong>A 產報告、B 逐行對質；多開視窗集中隔離在 <code>.worktrees/</code>，合併立刻拆掉。</span>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span class="prompt-title">模板 5A：跨模型事實查核（抓單一模型幻覺）</span>
+            <button type="button" class="copy-btn" data-copy-target="copy-pb5a">複製模板</button>
+          </div>
+          <pre id="copy-pb5a">請閱讀這份分析／稽核報告：&lt;報告路徑&gt;。
+逐條驗證它指出的問題是否屬實：你必須直接對照實際程式碼行號或執行最小重現測試，明確區分「已實測證實」、「推測未驗證」與「誤報」。</pre>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span class="prompt-title">模板 5B：集中建立隔離 worktree 與合併即清指令</span>
+            <button type="button" class="copy-btn" data-copy-target="copy-pb5b">複製模板</button>
+          </div>
+          <pre id="copy-pb5b"># 開工前先盤點目前狀態與既有分身
+git status
+git worktree list
+
+# 建立集中管理的隔離 worktree（請先將 .worktrees/ 列入 .gitignore）
+git worktree add .worktrees/feat-vcf-filter -b feat/vcf-filter
+
+# PR 合併後立刻清理，避免目錄長滿廢棄分身
+git worktree remove .worktrees/feat-vcf-filter
+git branch -d feat/vcf-filter</pre>
+        </div>
+      </div>
+
+      <!-- Panel 6 -->
+      <div id="panel-pb6" class="tab-panel" role="tabpanel" aria-labelledby="tab-pb6">
+        <div class="playbook-meta">
+          <span><strong>適用時機：</strong>檢查幾 GB 的 VCF／大表格／大量 log，或剛花超過 30 分鐘才解完一個格式坑。</span>
+          <span><strong>核心做法：</strong>AI 看表頭結構，腳本去掃全部資料；踩完坑花 1 分鐘濃縮寫進 Skill 留給團隊。</span>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span class="prompt-title">模板 6A：大檔先寫腳本掃描（防 Token 爆炸）</span>
+            <button type="button" class="copy-btn" data-copy-target="copy-pb6a">複製模板</button>
+          </div>
+          <pre id="copy-pb6a">禁止直接全文讀取這個資料夾或大型表格，避免對話記憶與 Token 爆炸。
+先用 head -n 20 確認表頭與欄位格式，然後先搜尋專案裡是否已有現成腳本；若沒有，寫一支可重複執行的 Python 或 Bash 腳本掃描全檔，把筆數、缺值、欄位異常與摘要印出來給我，不確定的判斷再交給我決定。</pre>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span class="prompt-title">模板 6B：收尾 1 分鐘把踩坑寫回 Skill 資產</span>
+            <button type="button" class="copy-btn" data-copy-target="copy-pb6b">複製模板</button>
+          </div>
+          <pre id="copy-pb6b">把剛才踩到的坑、根本原因、以及我們實測通過的解決指令，濃縮成 5 行以內的「Common Pitfalls」，更新到對應的 SKILL.md 或專案 README.md（只寫已驗證事實，不寫推測）。</pre>
+        </div>
+      </div>
+
+      <!-- Panel 7 -->
+      <div id="panel-pb7" class="tab-panel" role="tabpanel" aria-labelledby="tab-pb7">
+        <div class="playbook-meta">
+          <span><strong>適用時機：</strong>程式已經能跑，但跑太慢或過度複雜，且你手上已經有完整的基準測試與數值核對護欄。</span>
+          <span><strong>前置警告：</strong>沒有完整對照資料跟數值比對測試前，嚴禁使用高野心重構指令！</span>
+        </div>
+        <div class="callout callout-warn">
+          只叫 AI「稍微幫忙加速一下」，它通常只會在舊寫法上小修小補。把目標喊到「速度快 10 倍」或「刪掉一半重複架構」，同時綁死「輸出數值必須跟基準完全一致」，才會逼出資料結構與演算法層級的改寫。
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span class="prompt-title">模板 7A：效能與記憶體跨量級重構（綁死數值底線）</span>
+            <button type="button" class="copy-btn" data-copy-target="copy-pb7a">複製模板</button>
+          </div>
+          <pre id="copy-pb7a">目標：在不改變任何分析輸出數值的前提下，把 &lt;目標模組或腳本&gt; 的執行時間縮短 10 倍或記憶體用量砍半。
+不可破壞的底線：使用 &lt;基準測試資料路徑&gt; 對照重構前後輸出，所有數值欄位必須逐欄比對誤差在數值精度內（或輸出校驗指紋碼完全一致）。
+步驟：先提出效能量測腳本與資料結構改寫方案（例如向量化、位元編碼或串流處理），等我確認後再動手實作與跑完對照驗證。</pre>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span class="prompt-title">模板 7B：把過去修過的 Bug 全部轉成回歸測試</span>
+            <button type="button" class="copy-btn" data-copy-target="copy-pb7b">複製模板</button>
+          </div>
+          <pre id="copy-pb7b">檢查這個專案過去 git log 裡修過的每一個科學計算或格式解析 bug，全部轉寫成極小的合成回歸測試，確保未來任何重構都不會讓同一類問題復活。
+先列出你從 git log 歸納出的歷史 bug 清單與預計測試項目，確認後再寫測試。</pre>
+        </div>
+      </div>
+
+      <h3>工具操作速查（Claude Code ／ Codex）</h3>
+      <p>工作流原則長期有效；下表列出常用指令與快捷鍵，細節若隨版本微調請以當下工具的 <code>--help</code> 為準。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>操作需求</th>
+              <th>Claude Code 常用方式</th>
+              <th>Codex 常用方式</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>先規劃／唯讀不改檔</td>
+              <td>按 <code>Shift + Tab</code> 切換到 Plan Mode</td>
+              <td>切換到唯讀或需逐次確認才動檔案的執行模式</td>
+            </tr>
+            <tr>
+              <td>立刻打斷跑偏中的助手</td>
+              <td>按 <code>Escape</code>（或 <code>Ctrl+C</code>），補單句拉回</td>
+              <td>按 <code>Ctrl+C</code> 中斷目前生成與指令執行</td>
+            </tr>
+            <tr>
+              <td>清空過長對話開新階段</td>
+              <td>輸入 <code>/clear</code>（重置）或 <code>/compact</code>（壓縮摘要）</td>
+              <td>先寫出 <code>HANDOFF.md</code>，再另開新對話視窗或壓縮上下文</td>
+            </tr>
+            <tr>
+              <td>接續上一次未完對話</td>
+              <td>執行 <code>claude --resume</code> 選擇先前的對話</td>
+              <td>使用 <code>codex resume</code> 恢復對應歷史對話</td>
+            </tr>
+            <tr>
+              <td>隔離分支並行開發</td>
+              <td>啟動時加 <code>--worktree &lt;name&gt;</code>（或先手動建 <code>.worktrees/</code>）</td>
+              <td>手動跑 <code>git worktree add .worktrees/&lt;name&gt;</code> 後在該目錄啟動</td>
+            </tr>
+            <tr>
+              <td>防撞與收尾清理</td>
+              <td>開工前 <code>git worktree list</code>；合併後 <code>git worktree remove</code></td>
+              <td>同左（Git 原生指令通用）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 第 5 章：4 個真實翻車 Before / After 案例 ＋ 10 題救火 Q&A -->
+    <section id="ch5" class="section-block" aria-labelledby="ch5-title">
+      <h2><span class="chapter-tag">CH 05</span><span>4 個真實翻車現場 ＋ 10 題救火 Q&amp;A</span></h2>
+      <p class="section-desc">以下整理自生醫分析與日常協作踩坑紀錄（已移除私有專案與環境細節），直接看翻車怎麼發生、又怎麼救回來。</p>
+
+      <div id="case-1" class="case-item">
+        <div class="case-title">案例 1：測試全綠卻偷偷改了其他基因的校正後 p 值</div>
+        <div class="split-grid">
+          <div class="split-pane pane-bad">
+            <span class="pane-label">Before：直接相信綠燈</span>
+            <p>開源體細胞突變分析套件準備合併統計修正 PR，既有自動化單元測試與檢查全部通過。但舊測試只驗了「原本想得到的案例」，沒測到校正分母與基因集合範圍的連帶影響。</p>
+          </div>
+          <div class="split-pane pane-good">
+            <span class="pane-label">After：唯讀黑臉審查攔截</span>
+            <p>合併前另開乾淨視窗派「唯讀對抗式審查員」，禁止改檔，要求它用 <code>git archive</code> 隔離目錄實跑並比對公開真實資料——當場抓出會<strong>悄悄改變其他基因 FDR 校正後 p 值</strong>的隱藏統計錯。</p>
+          </div>
+        </div>
+        <p class="case-lesson"><strong>教訓：</strong>自動化測試全綠只代表「已經寫好的檢查過了」，不代表「統計推論沒問題」。</p>
+      </div>
+
+      <div id="case-2" class="case-item">
+        <div class="case-title">案例 2：多 Caller VCF 合併把 <code>AD</code> 寫成 <code>DP</code> 與跨樣本假合併</div>
+        <div class="split-grid">
+          <div class="split-pane pane-bad">
+            <span class="pane-label">Before：只靠跑通與肉眼看</span>
+            <p>翻新多 Caller 體細胞突變合併腳本時，拿一般樣本測試都能順利跑完、沒半個報錯，輸出清單乍看很合理；請 AI 肉眼讀程式碼檢查也說「邏輯看起來正常」。</p>
+          </div>
+          <div class="split-pane pane-good">
+            <span class="pane-label">After：幾 KB 合成陷阱抓出 9 個 Bug</span>
+            <p>改為設計 6 個總共才幾 KB 的極端假 VCF 實跑（高 <code>DP</code> 低 <code>AD=1</code>、跨樣本 1-caller、空 INDEL 檔、<code>chr1:900</code> vs <code>chr1:10000</code> 等），一次抓出 <strong>7 個沒報錯卻暗中算錯的邏輯 bug</strong>（含把 <code>AD</code> 筆誤成 <code>DP</code>）與 <strong>2 個崩潰 bug</strong>。</p>
+          </div>
+        </div>
+        <p class="case-lesson"><strong>教訓：</strong>生資管線最可怕的是「沒報錯卻偷偷算錯」。幾 KB 合成邊界測試實跑，遠勝過 AI 肉眼看程式說好棒。</p>
+      </div>
+
+      <div id="case-3" class="case-item">
+        <div class="case-title">案例 3：多視窗同時改同一份樣式檔撞車＋生出 8 個廢棄資料夾</div>
+        <div class="split-grid">
+          <div class="split-pane pane-bad">
+            <span class="pane-label">Before：無邊界平行亂開</span>
+            <p>為了趕進度同時開好幾個 AI 視窗開發，其中 3 個視窗同時改到同一份主樣式表互相覆蓋；外層目錄更累積了 8 個散落在外的廢棄複製資料夾，最後連哪個分支才是最新進度都分不清。</p>
+          </div>
+          <div class="split-pane pane-good">
+            <span class="pane-label">After：單線鎖定＋集中 <code>.worktrees/</code></span>
+            <p>立刻盤點 <code>git worktree list</code> 收斂樣式分支，立下三條規矩：共用耦合核心檔同時只準一個視窗改、隔離工作區一律放進專案內的 <code>.worktrees/</code>、PR 一合併當場拆除 worktree。</p>
+          </div>
+        </div>
+        <p class="case-lesson"><strong>教訓：</strong>沒有檔案邊界與用完即清的並行開發，省下的時間最後都會賠在解衝突跟整理資料夾。</p>
+      </div>
+
+      <div id="case-4" class="case-item">
+        <div class="case-title">案例 4：打字太快省略環境前提，AI 猜錯系統一路改歪</div>
+        <div class="split-grid">
+          <div class="split-pane pane-bad">
+            <span class="pane-label">Before：腦補直接開工</span>
+            <p>趕工時只丟了一句十幾個字、沒寫清楚要跑在 Windows 還是 WSL、也沒說必須沿用上一版格式的短指令。AI 沒問就自己猜一個最常見的假設開幹，跑了幾分鐘才發現路徑跟格式全錯。</p>
+          </div>
+          <div class="split-pane pane-good">
+            <span class="pane-label">After：5 行複述＋當場急煞</span>
+            <p>維持短指令快速啟動，但在結尾固定補「先用 5 行內複述目標、環境與檔案，等我確認再改」，並養成看到第一步讀錯資料夾就立刻按鍵喊停的習慣，重工瞬間大幅下降。</p>
+          </div>
+        </div>
+        <p class="case-lesson"><strong>教訓：</strong>把「釐清前提」的責任交給 AI 在動手前講 5 行，比逼自己每次寫出完美長指令省力得多。</p>
+      </div>
+
+      <h3>10 題實驗室踩坑救火 Q&amp;A</h3>
+      <div class="qa-controls">
+        <button type="button" class="filter-btn" id="qa-expand-all">全部展開</button>
+        <button type="button" class="filter-btn" id="qa-collapse-all">全部收合</button>
+      </div>
+
+      <div class="qa-list">
+        <details id="qa-1" class="qa-item">
+          <summary>Q1：我腦袋跑太快、打字常省略前提，AI 一直搞錯我的意思怎麼辦？</summary>
+          <div class="qa-body">
+            <p>收到不完整短指令時，AI 預設會自己補齊假設並立刻開跑。</p>
+            <ol>
+              <li><strong>開工前加複述：</strong>照樣丟碎片想法，結尾補一句「先用 5 行複述目標、環境（WSL／conda／Docker）與預計修改的檔案，等我回 OK 再動手」。</li>
+              <li><strong>事中立刻急煞：</strong>看到它讀錯路徑或走向錯方向，當場按 <code>Escape</code> 或 <code>Ctrl+C</code> 中斷，用一句「<code>我是說 A，不是 B；先看 @檔案路徑</code>」拉回。</li>
+            </ol>
+          </div>
+        </details>
+
+        <details id="qa-2" class="qa-item">
+          <summary>Q2：自動化測試和檢查都全綠了，還需要再多審查一次嗎？</summary>
+          <div class="qa-body">
+            <p><strong>生醫資訊與統計分析一定要。</strong>單元測試只能驗「你已經想到的條件」和「程式沒當掉」，抓不到檢定分母改錯、FDR 校正範圍意外縮小、樣本 ID 錯位或欄位筆誤。重要分析或論文圖表產出前，建議另開乾淨視窗做唯讀黑臉審查，再配幾 KB 合成陷阱資料實跑。</p>
+          </div>
+        </details>
+
+        <details id="qa-3" class="qa-item">
+          <summary>Q3：開多個終端機同時開發，結果檔案互撞或長出一堆廢棄 worktree 怎麼辦？</summary>
+          <div class="qa-body">
+            <ul>
+              <li><strong>高耦合檔案鎖單線：</strong>共用樣式表、核心解析器同時間只讓一個視窗改；開工前先看 <code>git status</code> 與 <code>git worktree list</code>。</li>
+              <li><strong>集中放進 <code>.worktrees/</code>：</strong>獨立任務統一用 <code>git worktree add .worktrees/&lt;name&gt;</code> 建立分身（記得把 <code>.worktrees/</code> 加進 <code>.gitignore</code>），不要在專案外層亂複製資料夾。</li>
+              <li><strong>合併立刻拆掉：</strong>PR 一合併馬上跑 <code>git worktree remove</code> 並刪掉舊分支。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details id="qa-4" class="qa-item">
+          <summary>Q4：對話聊太長 AI 開始變笨、漏看條件、切回英文，或額度快用完怎麼救？</summary>
+          <div class="qa-body">
+            <p>對話裡塞滿太多舊試錯紀錄會讓模型注意力發散。只要發現它連續兩輪漏看剛交代的條件，或額度快見底，<strong>立刻叫它停手</strong>，照模板寫出 <code>HANDOFF.md</code>（記下已完成與實測結果、還沒做的事、踩過的坑、禁止修改目錄），接著下 <code>/clear</code> 或開新視窗（必要時換另一家模型）接著跑。</p>
+          </div>
+        </details>
+
+        <details id="qa-5" class="qa-item">
+          <summary>Q5：一個分支不小心越改越肥（修 A 順手改了 B 跟 C），現在拆不開怎麼辦？</summary>
+          <div class="qa-body">
+            <ul>
+              <li><strong>事前預防：</strong>守住「一個目標＝一個分支＝一個小 PR」。完成一個可驗證的小單位就停下來送審，別在同一分支順手重構無關模組。</li>
+              <li><strong>事後補救：</strong>先叫 AI 只看 <code>git diff --stat</code>，把改動清單拆成「這次非改不可」和「可以延後拆出去」兩組，再開新乾淨分支用 <code>git cherry-pick</code> 或檔案級還原拆開。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details id="qa-6" class="qa-item">
+          <summary>Q6：叫 AI 檢查幾 GB 的 VCF、大表格或大量 log，動不動就 Token 爆炸又跑超慢？</summary>
+          <div class="qa-body">
+            <p><strong>原則只有一句：LLM 看結構，腳本掃資料。</strong>不要讓 AI 用讀檔工具把幾百 MB 的檔案塞進對話。一律先用 <code>head -n 20</code> 確認表頭與分隔符，再叫它寫一支 Python 或 Bash 腳本去掃全檔、算筆數與抓異常行，只把幾十行的統計摘要印回對話裡。</p>
+          </div>
+        </details>
+
+        <details id="qa-7" class="qa-item">
+          <summary>Q7：<code>AGENTS.md</code> ／ <code>CLAUDE.md</code> 越寫越長，AI 反而更常漏看規定？</summary>
+          <div class="qa-body">
+            <ul>
+              <li>刪掉 AI 自己讀程式碼就看得出來的資訊（例如完整資料夾樹狀圖）。</li>
+              <li>能用程式自動擋的紅線移出文字檔，交給 Linter、Hook 或測試去攔。</li>
+              <li>特定工具（如某個 caller 或流程）的知識拆進按需載入的 <code>SKILL.md</code>，根目錄規則檔壓在 200 行以內。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details id="qa-8" class="qa-item">
+          <summary>Q8：為什麼有些任務 AI 十幾分鐘就做完，有些卻卡四十分鐘還改不好？</summary>
+          <div class="qa-body">
+            <p>多半不是模型突然變笨，而是這三個結構原因之一：</p>
+            <ol>
+              <li>把規則明確的批次修改交給 AI 手動逐筆生成，不如叫它 30 秒寫支腳本一次跑完。</li>
+              <li>任務沒有自動檢查機制（例如畫面排版或複雜跨環境執行），AI 只能盲猜試錯。</li>
+              <li><strong>連續三輪卡在同一個 Bug：</strong>代表它陷在錯假設裡一直疊 <code>try/except</code> 掩蓋根因。這時立刻叫停，要求它「停止改程式！列出目前最可能錯的假設，只設計一個能區分原因的最小驗證指令」。</li>
+            </ol>
+          </div>
+        </details>
+
+        <details id="qa-9" class="qa-item">
+          <summary>Q9：有時候下完指令就去忙別的事，回來卻發現報告塞滿敷衍廢話，甚至改了不該動的地方？</summary>
+          <div class="qa-body">
+            <p>「下完指令就放著讓它跑」只適合邊界鎖死、且有完整自動測試能驗收的任務。只要牽涉報告整理或跨多個檔案改動，務必先設檢查點（例如先看大綱或先試跑 1 個小樣本），要求所有結論附上檔案行號與實測輸出；不能改動的目錄則盡量交給腳本權限或 Hook 硬擋。</p>
+          </div>
+        </details>
+
+        <details id="qa-10" class="qa-item">
+          <summary>Q10：重度靠 AI 寫分析程式，會不會讓自己能力退化、最後完全看不懂程式碼？</summary>
+          <div class="qa-body">
+            <p><strong>如果只看「跑得過、圖有出來」就放行，真的會。</strong>三個低成本習慣能守住實力：</p>
+            <ul>
+              <li><strong>看到聰明寫法就追問原理：</strong>AI 用向量化或特殊資料結構大幅加速時，叫它逐段解釋它怎麼想到的、跟直覺寫法差在哪。</li>
+              <li><strong>實驗與統計設計永遠由人拍板：</strong>分母怎麼切、對照組怎麼配、異常樣本排除條件由研究人員定死，再交給 AI 實作。</li>
+              <li><strong>遇到看不懂的黑盒寫法直接退回：</strong>太繞、過度包裝的程式，直接叫它改寫成直白好讀的版本，不留自己不敢改的程式碼。</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-links">
+      <a href="examples/vcf-params-explainer.html">VCF 過濾參數與多 Caller 合併互動圖解</a>
+      <a href="https://github.com/xu62u4u6/bioinfo-agent-guide" target="_blank" rel="noopener">GitHub Repo（Markdown 總入口）</a>
+      <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/chapters/04-advanced-workflows.md" target="_blank" rel="noopener">第 4 章工作流模板（Markdown）</a>
+      <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/chapters/05-cases-and-qa.md" target="_blank" rel="noopener">第 5 章案例與 Q&amp;A（Markdown）</a>
+    </div>
+    <p>方法論參考來源：Lauren Tan（<code>@poteto</code>）的確定性護欄、Restate Before Acting 與 High-ambition Prompting 概念，以及 Anthropic Claude Code 官方文件與 Boris Cherny 工作流。</p>
+  </footer>
+
+  <script>
+    (function () {
+      // 1. Pain Matrix Filter
+      const filterBtns = document.querySelectorAll('.filter-btn[data-filter]');
+      const painRows = document.querySelectorAll('.pain-row');
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-filter');
+          filterBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+
+          painRows.forEach(function (row) {
+            const cat = row.getAttribute('data-cat');
+            if (target === 'all' || cat === target) {
+              row.removeAttribute('hidden');
+            } else {
+              row.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+
+      // 2. Playbook Tabs
+      const tabBtns = document.querySelectorAll('.tab-btn[role="tab"]');
+      const tabPanels = document.querySelectorAll('.tab-panel[role="tabpanel"]');
+
+      function activateTab(tabId) {
+        tabBtns.forEach(function (btn) {
+          const isMatch = btn.id === 'tab-' + tabId;
+          btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+        tabPanels.forEach(function (panel) {
+          const isMatch = panel.id === 'panel-' + tabId;
+          panel.classList.toggle('active', isMatch);
+        });
+      }
+
+      tabBtns.forEach(function (btn, idx) {
+        btn.addEventListener('click', function () {
+          const id = btn.id.replace('tab-', '');
+          activateTab(id);
+        });
+
+        btn.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const nextIdx = e.key === 'ArrowRight'
+              ? (idx + 1) % tabBtns.length
+              : (idx - 1 + tabBtns.length) % tabBtns.length;
+            tabBtns[nextIdx].focus();
+            tabBtns[nextIdx].click();
+          }
+        });
+      });
+
+      // 3. Jump Links from Pain Matrix (auto-switch tab or open Q&A)
+      const jumpLinks = document.querySelectorAll('.jump-link');
+      jumpLinks.forEach(function (link) {
+        link.addEventListener('click', function () {
+          const tab = link.getAttribute('data-tab');
+          const qa = link.getAttribute('data-qa');
+          if (tab) {
+            activateTab(tab);
+          }
+          if (qa) {
+            const details = document.getElementById(qa);
+            if (details && details.tagName === 'DETAILS') {
+              details.setAttribute('open', '');
+            }
+          }
+        });
+      });
+
+      // 4. Copy Buttons (with file:// fallback)
+      function copyTextWithFallback(text, onDone) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(onDone).catch(function () {
+            legacyCopy(text, onDone);
+          });
+        } else {
+          legacyCopy(text, onDone);
+        }
+      }
+
+      function legacyCopy(text, onDone) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          // Ignore copy errors on locked-down browsers
+        }
+        document.body.removeChild(ta);
+        onDone();
+      }
+
+      const copyBtns = document.querySelectorAll('.copy-btn[data-copy-target]');
+      copyBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetId = btn.getAttribute('data-copy-target');
+          const pre = document.getElementById(targetId);
+          if (!pre) return;
+          const text = pre.textContent || '';
+
+          copyTextWithFallback(text, function () {
+            const orig = btn.textContent;
+            btn.textContent = '已複製';
+            btn.classList.add('copied');
+            window.setTimeout(function () {
+              btn.textContent = orig === '已複製' ? '複製模板' : orig;
+              btn.classList.remove('copied');
+            }, 2000);
+          });
+        });
+      });
+
+      // 5. Q&A Expand / Collapse All
+      const qaItems = document.querySelectorAll('details.qa-item');
+      const btnExpandAll = document.getElementById('qa-expand-all');
+      const btnCollapseAll = document.getElementById('qa-collapse-all');
+
+      if (btnExpandAll) {
+        btnExpandAll.addEventListener('click', function () {
+          qaItems.forEach(function (item) { item.setAttribute('open', ''); });
+        });
+      }
+      if (btnCollapseAll) {
+        btnCollapseAll.addEventListener('click', function () {
+          qaItems.forEach(function (item) { item.removeAttribute('open'); });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

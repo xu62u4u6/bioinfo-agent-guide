@@ -1,82 +1,67 @@
-# 生醫資訊研究人員的 AI Agent 進階工作流指南
+# 生醫資訊研究人員的 AI Agent 實戰指南
 
-> **適用對象**：已經會用 Claude Code / Codex 寫程式與除錯，想從「單線對話寫碼」升級為「低回滾、防科學錯、可並行交付」的生醫資訊研究人員。
+給生醫資訊研究人員與研究生看的實用指南。從看懂 Agent 怎麼運作、怎麼設規則跟硬護欄，一路帶到多模型查核與防科學算錯的進階工作流。
+
+- **線上圖文互動版**：[https://xu62u4u6.github.io/bioinfo-agent-guide/](https://xu62u4u6.github.io/bioinfo-agent-guide/)
+- **本地互動網頁**：[`docs/index.html`](docs/index.html)
 
 ---
 
-<a id="pain-matrix"></a>
 ## 你現在卡在哪？（1 頁痛點速查表）
 
-| 你現在遇到的狀況 | 立刻採取的解法 | 深入章節 |
+| 你現在遇到的狀況 | 立刻採取的解法 | 對應章節 |
 |---|---|---|
-| 腦袋跑太快、指令太短，AI 常猜錯環境（Windows vs WSL）或改錯檔案 | 碎片想法照常丟，尾端加 **Restate 複述門檻**；跑偏立刻中斷糾偏 | [Playbook 1](playbooks.md#playbook-1) / [案例 4](case-studies-and-qa.md#case-4) |
-| CI 全綠、圖也畫得出來，卻擔心統計校正或欄位語意暗中算錯 | 另開乾淨視窗派**唯讀對抗式審稿員**＋跑 **6 個幾 KB 合成陷阱** | [Playbook 2](playbooks.md#playbook-2) / [Playbook 3](playbooks.md#playbook-3) / [案例 1](case-studies-and-qa.md#case-1) |
-| 對話太長 AI 開始失憶、切語言，或做到一半撞到額度限制 | 停下手邊修改，依模板輸出 `HANDOFF.md` 後 `/clear` 開新對話接力 | [Playbook 4](playbooks.md#playbook-4) / [交接模板](templates/HANDOFF.md) / [Q4](case-studies-and-qa.md#qa-4) |
-| 多開終端機改到同一份檔案撞車，或目錄長滿廢棄 worktree | 核心耦合檔鎖單線；獨立任務進 `.worktrees/`，PR 合併立刻移除 | [Playbook 5](playbooks.md#playbook-5) / [案例 3](case-studies-and-qa.md#case-3) / [Q3](case-studies-and-qa.md#qa-3) |
-| 叫 AI 檢查幾 GB 的 VCF／大表格／大量 log 導致 Token 爆炸又很慢 | 先 `head -n 20` 看表頭，改寫 Python/Bash 腳本掃全檔只回傳摘要 | [Playbook 6](playbooks.md#playbook-6) / [Q6](case-studies-and-qa.md#qa-6) |
-| `AGENTS.md` / `CLAUDE.md` 越寫越長，AI 反而常漏看關鍵規定 | 刪掉 AI 讀 code 就知道的廢話壓進 200 行內，硬紅線改交給 hook / CI | [規則模板](templates/AGENTS.bioinfo.md) / [Q7](case-studies-and-qa.md#qa-7) |
-| 模型只敢做保守微調，不敢把效能或維護複雜度推進一個量級 | 下高野心「妄想式提示詞」並綁定**不可破壞的數值不變量**與基準測試 | [Playbook 7](playbooks.md#playbook-7) |
+| 剛開始用 AI 寫分析，還搞不懂 Agent 跟網頁聊天哪裡不同 | 先理解「大腦＋工具＋記憶」架構，並用 Git 守住檔案版本 | [第一章：從零講懂 Agent](chapters/01-what-is-agent.md) |
+| 規則寫得越長 AI 越常漏看，該怎麼控管才有效 | 把 `AGENTS.md` 壓進 200 行，能用測試與 Hook 擋的不用文字拜託 | [第二章：規則、技能與硬護欄](chapters/02-rules-skills-hooks.md) |
+| 生資工具參數幾十個看不懂，直接叫 AI 寫腳本怕參數用錯 | 先叫 AI 生一份單頁互動圖解 HTML，自己看懂參數再動手寫程式 | [第三章：怎麼挖不熟的技術與參數](chapters/03-dig-unfamiliar-tech.md) |
+| 腦袋跑太快、指令太短，AI 常猜錯環境（Windows vs WSL）或改錯檔 | 照常丟短指令，尾端加上「動手前先叫它複述」；跑偏立刻按中斷 | [第四章：工作流 1](chapters/04-advanced-workflows.md#workflow-1) / [案例 4](chapters/05-cases-and-qa.md#case-4) |
+| 測試全綠、圖也畫得出來，卻怕統計校正或欄位語意暗中算錯 | 開新對話叫 AI 當唯讀黑臉審查，再拿幾 KB 合成陷阱資料實跑 | [第四章：工作流 2](chapters/04-advanced-workflows.md#workflow-2) & [3](chapters/04-advanced-workflows.md#workflow-3) / [案例 1](chapters/05-cases-and-qa.md#case-1) |
+| 對話太長 AI 開始失憶、切回英文，或做到一半撞到額度限制 | 立刻停手，照模板寫出 `HANDOFF.md` 後清空對話再開新視窗接手 | [第四章：工作流 4](chapters/04-advanced-workflows.md#workflow-4) / [交接模板](templates/HANDOFF.md) |
+| 多開終端機改到同一份檔案撞車，或資料夾長滿廢棄 worktree | 共用核心檔一次只讓一個 AI 改；獨立任務集中放 `.worktrees/`，合併完立刻刪 | [第四章：工作流 5](chapters/04-advanced-workflows.md#workflow-5) / [案例 3](chapters/05-cases-and-qa.md#case-3) |
+| 叫 AI 讀幾 GB 的 VCF 或大量 log 檔，Token 噴光又跑超慢 | 先 `head -n 20` 看表頭，改寫 Python 或 Bash 腳本掃全檔只印摘要 | [第四章：工作流 6](chapters/04-advanced-workflows.md#workflow-6) / [Q6](chapters/05-cases-and-qa.md#qa-6) |
+| 模型只敢微調舊程式，不敢大改效能或砍掉一半冗餘 | 先綁定不能算錯的數值測試底線，再下高野心的重構目標 | [第四章：工作流 7](chapters/04-advanced-workflows.md#workflow-7) |
 
 ---
 
-<a id="mindset"></a>
-## 三個觀念升級：從「寫好 Prompt」到「設計確定性環境」
+## 5 章導覽與建議閱讀順序
 
-1. **造「確定性花園」，別只靠文字祈禱（Trust Pyramid）**：AI 寫出劣質程式碼往往是因為缺乏硬護欄。防錯優先順序永遠是：**資料結構與型別防呆 > Lint / CI / pytest 自動攔截 > 合成資料實跑驗證 > `AGENTS.md` 文字規則**。
-2. **「能執行、會過測試」不等於「科學上正確」**：生醫分析最大的風險是靜默錯（`AD` 筆誤成 `DP`、FDR 校正分母改變、跨樣本假合併）。程式跑得過、圖畫得出來，不代表科學推論正確。
-3. **你是 Tech Lead，不是打字員**：把時間花在開工前對齊邊界、拆成窄 PR、設計惡毒的驗收陷阱、跨模型查核與把踩坑沉澱成團隊腳本資產。
+1. [**第 1 章：從零講懂 Agent**](chapters/01-what-is-agent.md)
+   講清楚 LLM 跟 Agent 差在哪、為什麼不用自己寫 Agent，以及 Git 救命課。
+2. [**第 2 章：規則、技能與硬護欄**](chapters/02-rules-skills-hooks.md)
+   弄懂 `AGENTS.md` / `CLAUDE.md`、按需載入的 Skill，以及為什麼程式檢查比文字規定可靠。
+3. [**第 3 章：遇到不熟的技術與參數怎麼挖**](chapters/03-dig-unfamiliar-tech.md)
+   用 AI 產出單頁互動圖解 HTML，先看懂生資工具參數陷阱再寫腳本（附 VCF 圖解實例）。
+4. [**第 4 章：7 套進階工作流與工具速查**](chapters/04-advanced-workflows.md)
+   收錄複述對齊、唯讀黑臉審查、幾 KB 合成陷阱實測、交接接力、worktree 隔離、防爆 Token、數值底線重構，以及 Claude Code / Codex 速查表。
+5. [**第 5 章：實戰案例與實驗室救火 Q&A**](chapters/05-cases-and-qa.md)
+   4 個去敏真實 Before/After 案例，加上 10 題實驗室最常碰到的踩坑解法。
 
----
-
-<a id="roadmap"></a>
-## 分級升級路線圖
-
-### Tier 1：明天零成本必改
-- **開工前加 Restate Gate**：簡短下完需求後要求 AI 先用 5 行內複述目標、預計動用的環境與檔案、未確認假設，確認後再動手（[Playbook 1](playbooks.md#playbook-1)）。
-- **發現跑偏立刻中斷**：看到讀錯環境或路徑當場按 `Escape` / `Ctrl+C`，單句糾偏，不等它跑完數分鐘才重來（[Q1](case-studies-and-qa.md#qa-1)）。
-- **大檔一律腳本化**：禁止讓 AI 全文讀取大表格或大批 log，先看表頭再寫腳本輸出統計摘要（[Playbook 6](playbooks.md#playbook-6)）。
-- **瘦身專案規則檔**：將 `AGENTS.md` / `CLAUDE.md` 壓進 200 行內，只留工具抓不到、讀 code 也猜不到的邊界（[模板](templates/AGENTS.bioinfo.md)）。
-
-### Tier 2：發 PR 與正式分析前必做
-- **跑 6 大微型合成陷阱測試**：用幾 KB 專門打穿邊界的假資料實跑生資腳本，取代肉眼 review（[Playbook 3](playbooks.md#playbook-3) / [案例 2](case-studies-and-qa.md#case-2)）。
-- **派「唯讀對抗式審稿員」**：重要分析或 PR 合併前，另開乾淨 session（或換另一家模型）專抓 CI 全綠背後的統計與語意錯（[Playbook 2](playbooks.md#playbook-2) / [案例 1](case-studies-and-qa.md#case-1)）。
-- **嚴守「1 目標 = 1 窄 PR」**：避免在同一個分支順手重構無關模組（[Q5](case-studies-and-qa.md#qa-5)）。
-- **跨模型事實查核**：拿 A 產出的稽核或診斷報告，請 B 逐條對照程式行號與實測查真假（[Playbook 5](playbooks.md#playbook-5)）。
-
-### Tier 3：高產並行與團隊複利
-- **隔離並行與合併即清**：高耦合核心檔鎖單線；獨立任務一律建在 `.worktrees/`，PR 合併立刻 `git worktree remove`（[Playbook 5](playbooks.md#playbook-5) / [案例 3](case-studies-and-qa.md#case-3)）。
-- **Spec 檔與 `HANDOFF.md` 接力**：多階段長任務拆進 `PLAN.md`，出現 Context Rot 或額度將盡時立刻產出 `HANDOFF.md` 並 `/clear` 接手（[Playbook 4](playbooks.md#playbook-4)）。
-- **高野心重構＋不變量護欄**：在有完整基準資料與逐欄數值比對測試的前提下，驅動 10x 效能重構或削減冗餘（[Playbook 7](playbooks.md#playbook-7)）。
-- **踩坑沉澱成資產**：解完耗時超過 30 分鐘的生資／環境坑，收尾花 1 分鐘濃縮 5 行 `Common Pitfalls` 寫回 `SKILL.md` 或 `README.md`（[Playbook 6](playbooks.md#playbook-6)）。
+**建議讀法**：剛接觸終端機 AI 工具的同學，從第 1 章順著讀到第 3 章；已經在用 Claude Code 或 Codex 寫程式的人，可以直接看痛點速查表跳進第 4、第 5 章。
 
 ---
 
-<a id="quickstart"></a>
 ## 30 秒套用步驟
 
-1. **複製專案規則模板**：將 [`templates/AGENTS.bioinfo.md`](templates/AGENTS.bioinfo.md) 複製到你的生資專案根目錄並命名為 `AGENTS.md`（若使用 Claude Code，可在 `CLAUDE.md` 直接引入該檔）。
-2. **補上 3 個專案事實**：填入你的執行環境（如 WSL / conda / Docker）、最小驗證指令（如 `pytest`）、以及不可觸碰目錄（如 `data/raw/`、`paper/`）。
-3. **預備交接模板**：將 [`templates/HANDOFF.md`](templates/HANDOFF.md) 放進專案參考目錄，遇到長對話開始失憶或額度不足時，直接叫 Agent 按格式寫出交接檔後開新視窗續跑。
+1. **複製專案規則模板**：把 [`templates/AGENTS.bioinfo.md`](templates/AGENTS.bioinfo.md) 複製到你的專案根目錄，改名為 `AGENTS.md`（用 Claude Code 的話可在 `CLAUDE.md` 引入它）。
+2. **補上 3 個專案事實**：填入執行環境（WSL / conda / Docker）、最小測試指令（例如 `pytest`）與絕對不能動的目錄（例如 `data/raw/`、`paper/`）。
+3. **預備交接模板**：把 [`templates/HANDOFF.md`](templates/HANDOFF.md) 留在參考目錄裡，遇到對話變笨或快撞額度時，叫它照格式寫出交接檔再開新對話。
 
 ---
 
-<a id="repo-map"></a>
-## 倉庫結構導覽
+## 專案結構
 
-- [`README.md`](README.md)：痛點速查表、觀念升級、分級路線圖與 30 秒套用入口
-- [`playbooks.md`](playbooks.md)：7 套可直接複製貼上的進階 Prompt 與工作流模板，以及文末獨立的 Claude Code / Codex 工具操作速查
-- [`case-studies-and-qa.md`](case-studies-and-qa.md)：4 個真實去敏 Before / After 實戰案例，與 10 題實驗室踩坑救火 Q&A
-- [`templates/AGENTS.bioinfo.md`](templates/AGENTS.bioinfo.md)：60 行以內的生醫資訊專案規則檔精簡模板
-- [`templates/HANDOFF.md`](templates/HANDOFF.md)：40 行以內的跨 Session 交接模板
-- [`CONTRIBUTING.md`](CONTRIBUTING.md)：活文件貢獻指引與發 PR 前去敏自檢清單
+- [`chapters/`](chapters/01-what-is-agent.md)：5 章完整教學與進階工作流
+- [`docs/`](docs/index.html)：線上圖文互動版與參數圖解範例頁面
+- [`templates/AGENTS.bioinfo.md`](templates/AGENTS.bioinfo.md)：60 行以內的生資專案規則模板
+- [`templates/HANDOFF.md`](templates/HANDOFF.md)：40 行以內的跨對話交接模板
+- [`CONTRIBUTING.md`](CONTRIBUTING.md)：貢獻流程與去敏自檢清單
 - [`LICENSE`](LICENSE)：MIT License
 
 ---
 
-<a id="credits"></a>
 ## 方法論致謝與參考來源
 
-本指南綜合生醫資訊實戰經驗與以下公開工程方法論整理而成：
+本指南結合生醫資訊研究實戰經驗與以下公開工程方法論整理而成：
 
-- **Lauren Tan（`@poteto`）**：`pstack` 開源工作流、*Delusional Prompting*、*Trust Pyramid*（確定性護欄優先於文字規則）、*Restate Before Acting* 與 *Evidence Before Confidence*。
-- **Anthropic Claude Code 官方文件與 Boris Cherny 工作流**：`--worktree` 隔離並行、Plan Mode 先規劃後動手、`CLAUDE.md` 精簡原則（`<200` 行）、以可執行驗證（Verification-first）驅動代理程式迭代。
+- **Lauren Tan（`@poteto`）**：`pstack` 開源工作流、*Trust Pyramid*（程式硬護欄優先於文字規則）、*Restate Before Acting*（動手前先複述）、*Evidence Before Confidence*（先拿實測證據再下結論）與 *Delusional Prompting*（設大目標並綁死不可破壞的底線）。
+- **Anthropic Claude Code 官方文件與 Boris Cherny 工作流**：`--worktree` 隔離開發、Plan Mode 先規劃後修改、`CLAUDE.md` 控制在 200 行以內，以及以可執行驗證（Verification-first）驅動修改。
