@@ -1,6 +1,6 @@
-# 第 4 章：7 套進階工作流與工具速查
+# 第 5 章：7 套高產實戰工作流與 CLI 速查
 
-這章收錄 7 套可直接複製使用的生醫資訊 AI Agent 工作流，以及文末的工具操作速查表。每一套都對應一個實驗室常見難題：指令太短常猜錯、測試全綠卻偷偷算錯、對話太長開始失憶、多視窗撞車，或是面對幾 GB 大檔 Token 噴光。
+這章收錄 7 套可直接複製使用的生醫資訊 AI Agent 工作流，以及文末的終端機工具操作速查表。每一套都對應一個實驗室常見難題：指令太短常猜錯、測試全綠卻偷偷算錯、對話太長開始失憶、多視窗撞車、面對幾 GB 大檔 [Token](../glossary.md#token-context) 噴光，或是沒有基準線就盲目重構。
 
 目錄：
 - [工作流 1：腦袋跑太快專用的「動手前先叫它複述」](#workflow-1)
@@ -9,7 +9,7 @@
 - [工作流 4：用計畫檔與 `HANDOFF.md` 接力（防對話太長失憶）](#workflow-4)
 - [工作流 5：跨模型互查真假、多模型對照表與隔離 worktree](#workflow-5)
 - [工作流 6：大檔先寫腳本掃摘要＋收尾 1 分鐘寫踩坑筆記](#workflow-6)
-- [工作流 7：把目標開大一點，但綁死不能算錯的數值底線（附 3 步驟示範）](#workflow-7)
+- [工作流 7：先量化「普通」，才知道什麼是「好」——設大目標並綁死數值底線](#workflow-7)
 - [Claude Code / Codex 常用操作速查表](#cli-cheatsheet)
 
 ---
@@ -66,7 +66,7 @@
 ## 工作流 3：幾 KB 合成陷阱測試（附終端機實作示範）
 
 - **什麼時候用**：檢查 VCF / MAF 合併腳本、RNA-seq 過濾邏輯、跨工具表格串接，或 Nextflow 分析流程。
-- **核心做法**：叫 AI 肉眼讀程式碼 review，很容易放過沒報錯但偷偷算錯的細節。改叫它在暫存資料夾裡建一組只有幾 KB 的合成陷阱資料實際跑過，常常一跑就抓出好幾個隱藏 bug。
+- **核心做法**：叫 AI 肉眼讀程式碼檢查，很容易放過沒報錯但偷偷算錯的細節。改叫它在暫存資料夾裡建一組只有幾 KB 的合成陷阱資料實際跑過，常常一跑就抓出好幾個隱藏問題。
 
 ### 生資必測 6 大合成陷阱
 
@@ -79,7 +79,7 @@
 
 ### 具體終端機實作示範
 
-不要只看文字描述，實際照這三步在終端機跑一次，就能親眼看到測試有沒有擋住錯誤：
+不要只看文字描述，實際照這三步在終端機跑一次，就能親眼看到 [pytest](../glossary.md#ci-pytest) 有沒有擋住錯誤：
 
 **步驟 1：建一個獨立暫存資料夾，把幾 KB 的假資料寫進去**
 
@@ -197,12 +197,12 @@ Agent A 交出一份除錯或審查報告後，開另一個模型或新對話的
 4. 拆出「這輪優先收尾」與「留到下一輪再試」的項目
 ```
 
-### 5C：隔離 worktree 並行三鐵律
+### 5C：隔離 [worktree](../glossary.md#worktree) 並行三鐵律
 
 多開視窗同時改程式，最常發生互相覆蓋同一份檔案，或是最後滿電腦都是廢棄資料夾。守住這三條規則就能根治：
 
 1. **高耦合檔案鎖單線**：共用的主樣式表、核心解析器或同一支大腳本，同一時間只讓一個 Agent 修改。
-2. **集中放在 `.worktrees/`**：獨立任務統一建在專案底下的 `.worktrees/`（記得先把 `.worktrees/` 加進 `.gitignore`），不要在專案外層散落一堆平行資料夾。
+2. **集中放在 `.worktrees/`**：獨立任務統一建在專案底下的 `.worktrees/`（記得先把 `.worktrees/` 加進 `.gitignore`），不要在專案外層散落一堆複製出來的工作目錄。
 3. **合併完立刻刪**：開工前先檢查狀態；PR 一合併，當場刪掉 worktree 跟已合併的分支。
 
 ```bash
@@ -227,7 +227,7 @@ git branch -d feat/vcf-filter
 
 ### 6A：讓程式掃資料，不讓 AI 硬讀全文（防爆 Token）
 
-幾 MB 以上的表格或 log 檔，不要讓 AI 直接整份讀進對話，不只 Token 會瞬間燒乾，模型還會看漏後半段。
+幾 MB 以上的表格或 log 檔，不要讓 AI 直接整份讀進對話，不只 [Token](../glossary.md#token-context) 會瞬間燒乾，模型還會看漏後半段。
 
 ```text
 不要直接全文讀取這個資料夾或大表格，避免對話空間與 Token 爆炸。
@@ -245,29 +245,33 @@ git branch -d feat/vcf-filter
 ---
 
 <a id="workflow-7"></a>
-## 工作流 7：把目標開大一點，但綁死不能算錯的數值底線（附 3 步驟示範）
+## 工作流 7：先量化「普通」，才知道什麼是「好」——設大目標並綁死數值底線
 
-- **觀念來源**：Lauren Tan（`@poteto`）提出 *Delusional Prompting*。如果你只叫 AI「稍微順一下這段程式」，它多半只在舊寫法上微調；反過來給一個聽起來很誇張的大目標（例如速度變快 10 倍），同時綁死**絕對不能算錯的數值底線**，AI 才會大膽換成向量化或更好的資料結構。
-- **絕對前置條件**：**沒有基準輸出跟數值比對測試當安全網之前，千萬不要下高野心重構指令。**
+- **核心原則**：**你必須先知道什麼叫做「普通（[Baseline](../glossary.md#baseline)）」，才知道什麼是「好」；因此動手優化前，一定要先能量化普通（耗時、記憶體、基準輸出數值）。**
+- **為什麼這點決定成敗**：很多人常對 AI 下指令「幫我把這段程式改快一點」，卻連原本跑幾秒、吃多少記憶體、輸出了幾列都沒量過。沒有量化基準，你根本分不清改完是變快 5 倍還是慢 2 倍，更不知道統計數值有沒有在重寫過程中被改歪。
+- **把目標開大，但先綁死安全網**：源自 Lauren Tan（`@poteto`）的經驗——如果你只叫 AI「稍微順一下這段程式」，它多半只在舊寫法上微調；反過來先量好普通成績、用測試綁死**絕對不能算錯的數值底線**，再給一個高野心目標（例如執行時間從 45 秒縮到 5 秒內），AI 才會大膽換成向量化或更省記憶體的寫法。
+- **絕對前置條件**：**還沒量出基準成績並寫好數值比對測試前，千萬不要下大改或加速指令。**
 
 ### 具體 3 步驟實作示範
 
-**步驟 1：先用舊版程式量基準速度，存下一份對照輸出**
+**步驟 1：先用舊版程式量出「普通」是多少，存下一份對照輸出**
 
 ```bash
-time python run_analysis.py --input test_10k.tsv --out /tmp/baseline_out.tsv
+/usr/bin/time -v python run_analysis.py --input test_10k.tsv --out /tmp/baseline_out.tsv
 ```
+
+（若只要看耗時，直接用 `time python run_analysis.py ...` 也可；重點是把目前耗時、尖峰記憶體與基準輸出先記下來。）
 
 **步驟 2：寫死數值比對測試，先確認舊版自己跑得過**
 
 > 範例使用 `pandas` 與 `numpy`；若你的專案沒有這兩個套件，改用 Python 內建的 `csv` 與 `math.isclose` 也能做到同樣檢查。
 
 ```python
-# tests/test_invariant.py
+# tests/test_baseline.py
 import pandas as pd
 from numpy.testing import assert_allclose
 
-def test_numerical_invariant(tmp_path):
+def test_numerical_baseline(tmp_path):
     baseline = pd.read_csv("/tmp/baseline_out.tsv", sep="\t")
     new_out = pd.read_csv(tmp_path / "new_out.tsv", sep="\t")
 
@@ -277,14 +281,15 @@ def test_numerical_invariant(tmp_path):
     assert_allclose(new_out["fdr"].to_numpy(), baseline["fdr"].to_numpy(), rtol=1e-7, atol=1e-12)
 ```
 
-先跑一次 `pytest -v tests/test_invariant.py`（把 `new_out` 先指向舊版輸出確認測試框架正常）。
+先跑一次 `pytest -v tests/test_baseline.py`（把 `new_out` 先指向舊版輸出確認測試框架正常）。
 
-**步驟 3：下高野心重構指令，改完直接跑對照驗證**
+**步驟 3：拿著量化後的普通基準去下高野心重構指令**
 
 ```text
-目標：在不改變任何輸出數值的前提下，把 run_analysis.py 的執行時間縮短 10 倍，或把記憶體砍半。
-不能算錯的數值底線：所有欄位、列數與數值必須逐欄通過 tests/test_invariant.py 裡的 assert_allclose 檢查。
-步驟：先說明你打算怎麼用向量化或串流處理改寫，等我確認後再動手。改完後執行 time python run_analysis.py 與 pytest -v tests/test_invariant.py，把前後耗時與測試結果貼給我。
+目前基準線（Baseline）：run_analysis.py 處理 test_10k.tsv 耗時 45 秒、記憶體 4.2 GB，基準輸出存於 /tmp/baseline_out.tsv。
+目標：在不改變任何輸出數值的前提下，把執行時間縮短到 5 秒內，或把尖峰記憶體壓到 1 GB 以下。
+不能算錯的數值底線：所有欄位、列數與數值必須逐欄通過 tests/test_baseline.py 裡的 assert_allclose 檢查。
+步驟：先說明你打算怎麼用向量化或串流處理改寫，等我確認後再動手。改完後執行 time python run_analysis.py 與 pytest -v tests/test_baseline.py，把前後耗時、記憶體與測試結果貼給我。
 ```
 
 ### 另外三個常用模板
@@ -311,7 +316,7 @@ def test_numerical_invariant(tmp_path):
 <a id="cli-cheatsheet"></a>
 ## Claude Code / Codex 常用操作速查表
 
-> 提醒：上面的工作流觀念通用各版本；下表列出的快捷鍵與參數可能隨工具改版調整，使用時請以該版本 `--help` 或官方說明為準。
+> 提醒：上面的工作流觀念通用各版本；下表列出的快捷鍵與參數可能隨工具改版調整，使用時請以該版本 `--help` 或官方說明為準。需要定期背景巡邏的指令（例如 `/loop`、`/schedule`）則統一在 [第 6 章](06-agents-to-bots.md) 說明。
 
 | 操作需求 | Claude Code 常用方式 | Codex 常用方式 |
 |---|---|---|
@@ -324,5 +329,5 @@ def test_numerical_invariant(tmp_path):
 
 ---
 
-- 上一章：[第 3 章：遇到不熟的技術與參數怎麼挖](03-dig-unfamiliar-tech.md)
-- 下一章：[第 5 章：實戰案例與實驗室救火 Q&A](05-cases-and-qa.md)
+- 上一章：[第 4 章：遇到不熟的技術與參數怎麼挖](04-dig-unfamiliar-tech.md)
+- 下一章：[第 6 章：從 Agent 到 24/7 Bot：背景排程與自動巡邏](06-agents-to-bots.md)
