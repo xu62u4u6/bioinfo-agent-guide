@@ -5,7 +5,8 @@
 > **推薦起點 — Lab 0：10 分鐘動手熱身（[`sandbox/`](sandbox/README.md)）**
 > 還沒準備好改自己手邊的研究資料？先到 [`sandbox/`](sandbox/README.md) 花 10 分鐘，直接拿裡面的微型假資料練習叫 AI 寫分析、做防呆檢查與跑測試，安全踩完第一遍再回頭讀章節更快上手。
 
-- **線上圖文互動版**：[https://xu62u4u6.github.io/bioinfo-agent-guide/](https://xu62u4u6.github.io/bioinfo-agent-guide/)
+- **線上圖文互動版**：[https://dionic.xyz/bioinfo-agent-guide/](https://dionic.xyz/bioinfo-agent-guide/)
+- **主站**：[https://dionic.xyz/](https://dionic.xyz/)
 - **本地互動網頁**：[`docs/index.html`](docs/index.html)
 - **名詞白話小辭典**：[`glossary.md`](glossary.md)（不熟 [API](glossary.md#api)、[CLI](glossary.md#cli)、[Git](glossary.md#git-branch)、[Conda/Docker](glossary.md#docker-conda)、[SLURM](glossary.md#slurm-hpc)、[CI/CD](glossary.md#ci-cd) 等縮寫先點這裡）
 
