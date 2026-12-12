@@ -21,19 +21,73 @@
 
 ---
 
-## 2. 怎麼建立與尋找現成 Skill？
+## 2. 打開看一眼：一個 Skill 裡面到底長什麼樣子？
 
-### 自己存下實驗室的踩坑手冊
+很多人以為 Skill 是什麼複雜的外掛程式，其實它就是**一個普通資料夾，裡面放一份叫 `SKILL.md` 的純文字檔**（有需要才多加 `scripts/` 小腳本或 `references/` 範本）：
 
-每當你跟 AI 合作解掉一個麻煩的生資地雷（例如某套工具在 Paired 與 Tumor-only 樣本會產出不同格式表頭），別讓解法只留在已經關掉的對話視窗裡：
+```text
+skills/
+└── deseq2-qc/
+    ├── SKILL.md          # 核心操作手冊（必備）
+    └── scripts/          # 選配：固定跑法的小腳本
+```
 
-- 在專案或工具的技能目錄建立 `skills/<工具或任務名>/SKILL.md`。
-- 寫清楚三件事：**什麼情況觸發**、**標準執行步驟**、**常見踩坑（3 到 5 行真實教訓）**。
-- 下次開新對話遇到同一套工具，AI 就會自己翻開這份手冊，不用從頭踩一次雷。
+`SKILL.md` 最關鍵的是開頭的幾行摘要，決定了 AI 什麼時候會翻開它：
 
-### 用 `skills.sh` 生態系搜尋社群現成 Skill
+```markdown
+---
+name: deseq2-qc
+description: 執行 bulk RNA-seq 差異表現分析（DESeq2）與前處理 QC 時使用。
+---
 
-如果懶得自己從頭寫常見工作流程（例如寫測試、整理論文圖表、特定生資格式處理），可以先查社群有沒有公開分享的 Skill：
+# DESeq2 差異表現分析規範
+
+## 執行步驟
+1. 先確認 `colData` 的樣本列順序與 `countData` 欄名完全對齊（`all(rownames(colData) == colnames(countData))`）。
+2. 明確指定 `contrast = c("condition", "treated", "control")`，不依賴字母順序預設對照組。
+3. 產出 PCA 與 MA plot 供視覺檢查，並同時記錄校正前後 p 值（`pvalue` 與 `padj`）。
+
+## 常見踩坑（Common Pitfalls）
+- `countData` 必須是原始整數（raw counts），不能塞 TPM / FPKM 進去跑。
+- 遇到低表現基因出現 `padj = NA` 時，要檢查獨立過濾條件，不要直接把 NA 當成 0。
+```
+
+**為什麼可以裝幾十個 Skill 卻不會把對話空間塞爆？**
+因為 Agent 採用**兩階段載入**：平時開機只讀每個 Skill 開頭那兩行 `name` 與 `description`（佔極少空間）；只有當你真的說「幫我跑一下 DESeq2」時，AI 才會把整份 `SKILL.md` 翻出來照著做。
+
+---
+
+## 3. 生資實驗室最值得裝（與自建）的 5 類 Skill
+
+實戰中最有感的 Skill 通常分兩大來源——**社群現成通用 Skill**，以及**實驗室自己養的領域 Skill**：
+
+| 類別 | 常見公開 Skill 或自建方向 | 解決什麼日常痛點 |
+|---|---|---|
+| **圖解、簡報與文件** | `visualize`、`pdf`、`pptx`、`docx`、`presentation-design`、`teaching-slides` | 叫 AI 產出單頁互動圖解 HTML、讀寫 PDF／Word、整理與排版 Lab Meeting 投影片 |
+| **文字去 AI 味與需求釐清** | `speak-human-tw`、`brainstorming`、`grill-me`、`find-skills` | 把公告與說明改寫成自然台灣繁體中文；動手改大功能前叫 AI 先反問釐清需求 |
+| **網頁工具與畫面實測** | `playwright`、`impeccable`、`hallmark`、`frontend-design` | 幫實驗室做互動網頁或結果檢視器時，避開制式 AI 醜排版，並開真實瀏覽器截圖測試 |
+| **知識庫整理** | `llm-wiki` | 把散落的實驗筆記、文獻摘要整理成可交叉引用的 Markdown 知識庫，並定期抓過時內容 |
+| **生資領域自建（團隊複利最高）** | 依實驗室主力工具自建：`mutect2`、`vep`、`multi-caller-merge`、`DESeq2`、`tcga-data-access`、國網 SLURM 排程設定 | 把每套工具的參數習慣、版本限制與血淚踩坑變成固定 SOP，學長姐畢業知識也不會歸零 |
+
+---
+
+## 4. 5 分鐘做出團隊第一支自建 Skill，或用 `skills.sh` 找現成的
+
+### 做法 A：解完一次麻煩的坑，立刻叫 AI 打包成 `SKILL.md`
+
+每當你花超過 30 分鐘才搞定一個生資地雷（例如某套工具在 Paired 與 Tumor-only 樣本會產出不同欄位、或國網某個 module 版本衝突），別急著關掉視窗，直接貼上這段指令：
+
+```text
+把我們剛才解決的這個問題，整理成一份可直接給 Agent 讀的標準 SKILL.md（放在 skills/<工具名>/SKILL.md）。
+內容控制在 80 行以內，包含：
+1. 開頭 YAML 的 name 與兩行觸發條件（description）
+2. 確認過能跑通的標準執行步驟與指令範例
+3. 3 到 5 條「Common Pitfalls」（只寫剛才實測踩到的坑與根因，不要自己腦補沒驗證的事）
+```
+
+### 做法 B：用 `skills.sh` 搜尋社群現成 Skill
+
+如果懶得自己從頭寫常見工作流程（例如寫測試、去 AI 味、特定生資格式處理），可以先查社群公開目錄 `skills.sh`：
 
 ```bash
 # 搜尋關鍵字相關的公開 Skill
@@ -47,7 +101,7 @@ npx skills add <owner/repo>
 
 ---
 
-## 3. 資安紅線：小心 Prompt Injection 與惡意 `scripts/`
+## 5. 資安紅線：小心 Prompt Injection 與惡意 `scripts/`
 
 開源社群有很多好用的 Skill 與 MCP，但也帶來新的攻擊入口。在把別人的工具掛進你的 Agent 之前，一定要知道兩種真實存在的風險：
 
@@ -59,7 +113,7 @@ npx skills add <owner/repo>
 ---
 
 <a id="security-checklist"></a>
-## 4. 安裝任何第三方 Skill / MCP 前的 4 條資安檢查清單
+## 6. 安裝任何第三方 Skill / MCP 前的 4 條資安檢查清單
 
 把這四步當成進實驗室戴手套一樣的基本習慣，花兩分鐘檢查能省下無可挽回的資料災害：
 
