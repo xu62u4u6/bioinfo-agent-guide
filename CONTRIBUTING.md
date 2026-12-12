@@ -6,13 +6,13 @@
 
 - **實戰案例（Before / After）**：真實遇過的統計算錯、環境撞車、worktree 混亂或多 Agent 打架，加上最後怎麼根治。
 - **生資小型合成測試**：針對 VCF、MAF、BAM/BED、單細胞矩陣或臨床表格，能快速抓出「沒報錯但偷偷算錯」的幾 KB 測試範例。
-- **名詞白話補充與教學更新**：擴充根目錄 [`glossary.md`](glossary.md) 的生醫名詞白話說明，補充 [`chapters/`](chapters/01-what-is-agent.md) 第 1 至第 7 章（從 Agent 基礎、Skill/MCP 資安、互動圖解、工作流到 24/7 Bot）的常見問題，或更新 [`docs/`](docs/index.html) 互動圖解與工具速查。
+- **名詞白話補充與教學更新**：擴充根目錄 [`glossary.md`](glossary.md) 的生醫名詞白話說明，補充 [`chapters/`](chapters/01-what-is-agent.md) 第 1 至第 8 章（從 Agent 基礎、Skill/MCP 資安、互動圖解、工作流、生資 5 道防線、24/7 Bot 到實戰案例）的常見問題與 [`sandbox/`](sandbox/README.md) 動手練習，或更新 [`docs/`](docs/index.html) 互動圖解與工具速查。
 
 ## 貢獻規範
 
 1. 一個主題對應一個分支與一個小 PR，不要把無關的修改混在一起。
 2. 全文用繁體中文與台灣習慣用語，句型簡短直白、不用 emoji，也不寫空泛的宣傳句。
-3. 名詞白話解釋放進 [`glossary.md`](glossary.md)，7 章正文放進 `chapters/`（`01-what-is-agent.md` 至 `07-cases-and-qa.md`），互動圖解與靜態網頁放進 `docs/`。
+3. 名詞白話解釋放進 [`glossary.md`](glossary.md)，8 章正文放進 `chapters/`（`01-what-is-agent.md` 至 `08-cases-and-qa.md`），熱身練習放進 `sandbox/`，互動圖解與靜態網頁放進 `docs/`。
 4. 模板行數上限：`templates/AGENTS.bioinfo.md` 不超過 60 行、`templates/HANDOFF.md` 不超過 40 行。
 
 ## 發 PR 前的自檢清單

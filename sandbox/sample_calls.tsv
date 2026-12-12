@@ -1,0 +1,10 @@
+sample_id	chrom	pos	ref	alt	caller	dp	ad	af
+P01	chr17	7674220	C	T	Mutect2	60	18	0.30
+P01	chr17	7674220	C	T	MuSE	54	16	0.30
+P01	chr17	7674220	C	T	VarScan2	52	15	0.29
+P01	chr1	900	A	G	Mutect2	40	12	0.30
+P01	chr1	900	A	G	MuSE	36	10	0.28
+P01	chr7	140753336	A	T	Mutect2	50	1	0.02
+P01	chr7	140753336	A	T	VarScan2	50	1	0.02
+P01	chr3	178936091	G	A	MuSE	42	12	0.29
+P02	chr3	178936091	G	A	Mutect2	45	14	0.31

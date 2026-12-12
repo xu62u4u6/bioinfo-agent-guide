@@ -1,0 +1,33 @@
+# 套用方式：複製此檔案到專案的 .github/workflows/ci.yml
+# 每次 push 或發 Pull Request 時，自動執行語法檢查與測試
+name: Python CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取得程式碼
+        uses: actions/checkout@v4
+
+      - name: 設定 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安裝測試與檢查工具
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest ruff
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: 執行 Ruff 靜態檢查
+        run: ruff check .
+
+      - name: 執行 Pytest 單元測試
+        run: pytest -q

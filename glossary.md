@@ -6,6 +6,7 @@
 - [API](#api)｜[CLI](#cli)｜[LLM](#llm)｜[Token 與 Context](#token-context)
 - [Git 與 Branch](#git-branch)｜[Worktree](#worktree)｜[AGENTS.md / CLAUDE.md](#agents-md)｜[Skill](#skill)
 - [MCP](#mcp)｜[Hook](#hook)｜[CI 與 pytest](#ci-pytest)｜[Baseline](#baseline)
+- [Conda / uv / Docker / Apptainer](#docker-conda)｜[SLURM 與 HPC](#slurm-hpc)｜[CI/CD 與 GitHub Actions](#ci-cd)
 
 ---
 
@@ -92,6 +93,27 @@
 在動手加速或大改程式之前，先用目前還能跑的舊版程式，對同一份固定資料量一次「現在的成績」，包含跑幾秒、吃多少記憶體、算出的 p 值與筆數是多少。這份基準紀錄就是 **Baseline**——先知道什麼叫「普通」，改完才知道到底算「變好」還是「改歪」。
 
 - **生醫例子**：想把十萬筆基因註解腳本加速十倍前，先實測舊版跑完要 48 秒、輸出共 12,430 列，再把這組輸出存起來當對照基準，後面怎麼重寫都能逐欄比對數值沒跑掉。
+
+<a id="docker-conda"></a>
+## Conda / uv / Docker / Apptainer（生資環境隔離與容器工具）
+
+**Conda** 與 **`uv`** 幫你把每個研究專案的 Python、R 與生資工具版本隔離開，避免裝一個新套件就把舊專案弄壞（`uv` 主打純 Python 且安裝極快，Conda 則可同時管 R 與 `samtools` 等 CLI 工具）。**Docker** 更進一步把作業系統底層函式庫也一起打包成固定映像檔，確保別人完全重現；而在沒有系統管理員（root）權限的國網中心或學校共用叢集，則改用 **Apptainer（原 Singularity）** 直接跑同一個容器映像檔。
+
+- **生醫例子**：實驗室工作站用 Docker 跑 Nextflow 突變流程，同一份流程搬到國網中心（NCHC）時，只要切換成 Apptainer 執行同一個映像檔，就能維持一模一樣的套件版本與結果。
+
+<a id="slurm-hpc"></a>
+## SLURM 與 HPC（高效能運算叢集、登入節點與排程系統）
+
+**HPC（High-Performance Computing）** 是國網中心（NCHC）或大學提供給研究人員跑大量計算的大型電腦叢集；**SLURM** 則是負責排隊分配 CPU、GPU 與記憶體的排程管理員。使用者連上去第一眼看到的**登入節點（login node）**只是大家共用的大門，只適合寫腳本跟丟 `sbatch` 排程，絕不能在登入節點直接開跑重運算。
+
+- **生醫例子**：要跑 50 組全外顯子定序比對時，先在本機或 100 行小樣本測過沒錯，再寫好指定 `#SBATCH --account` 與記憶體上限的腳本，用 `sbatch` 送進計算節點排隊執行。
+
+<a id="ci-cd"></a>
+## CI/CD 與 GitHub Actions（持續整合與自動檢查流水線）
+
+**CI/CD（持續整合／持續部署）** 是把「檢查程式有沒有寫壞」變成自動流水線的做法：每次有人把程式碼推上分支或開 Pull Request，系統就自動執行格式檢查與測試。**GitHub Actions** 是 GitHub 內建的免費執行引擎，只要在專案放入 `.github/workflows/*.yml` 設定檔，每次更新都會在全新乾淨的雲端主機上把關，抓出「只有我電腦能跑」的問題。
+
+- **生醫例子**：把本指南的 [`templates/ci-python.yml`](templates/ci-python.yml) 放進專案後，半夜請 AI 修完突變過濾程式一推上 GitHub，幾分鐘內就會自動跑完 `ruff` 與 `pytest` 告訴你有沒有改壞舊測試。
 
 ---
 

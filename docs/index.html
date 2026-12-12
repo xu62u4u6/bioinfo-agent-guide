@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>生醫資訊 AI Agent 實戰手冊｜給實驗室的互動閱讀版</title>
-  <meta name="description" content="給生醫資訊研究人員的 AI Agent 進階協作手冊：從文字接龍到指導教授審核視角、AGENTS.md 與 Hook 硬護欄、Skill 與 MCP 資安紅線、24/7 Bot 導入與防暗中算錯工作流。" />
+  <meta name="description" content="給生醫資訊研究人員的 AI Agent 進階協作手冊：從文字接龍到指導教授審核視角、AGENTS.md 與 Hook 硬護欄、Skill 與 MCP 資安紅線、生資環境與 HPC／CI/CD／文獻圖表防線、24/7 Bot 導入與防暗中算錯工作流。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -112,7 +112,7 @@
     }
 
     .header-inner {
-      max-width: 1180px;
+      max-width: 1240px;
       margin: 0 auto;
       padding: 0 20px;
       min-height: 60px;
@@ -153,9 +153,9 @@
 
     .nav-links a {
       color: var(--text-muted);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 500;
-      padding: 5px 8px;
+      padding: 5px 7px;
       border-radius: 6px;
       white-space: nowrap;
       transition: background-color 0.15s ease, color 0.15s ease;
@@ -578,6 +578,55 @@
       text-decoration: none;
     }
 
+    /* Hero Lab 0 Quick Entry Strip */
+    .lab0-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+      padding: 12px 16px;
+      margin: 0 0 22px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+    }
+
+    .lab0-info {
+      flex: 1 1 320px;
+      font-size: 0.925rem;
+      color: var(--text-muted);
+    }
+
+    .lab0-info strong {
+      color: var(--text-main);
+      margin-right: 6px;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #FFFFFF;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-border);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--accent-tint);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+      text-decoration: none;
+    }
+
     /* Chapter 5 Tabs */
     .playbook-tabs {
       display: flex;
@@ -660,7 +709,21 @@
       margin-right: 6px;
     }
 
-    /* Chapter 7 Case Studies & Accordion Q&A */
+    /* Chapter 6 Guardrail Items & Chapter 8 Case Studies */
+    .guardrail-item {
+      padding: 20px 0 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .guardrail-item:first-of-type {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    .guardrail-item h3 {
+      margin-top: 0;
+    }
+
     .case-item {
       padding: 20px 0;
       border-top: 1px solid var(--border);
@@ -809,15 +872,17 @@
         <span>生醫資訊 Agent 手冊</span>
       </a>
       <nav class="nav-links" aria-label="章節導覽">
+        <a href="#lab0">Lab 0</a>
         <a href="#ch1">1. Agent</a>
         <a href="#ch2">2. 規則與 Hook</a>
         <a href="#ch3">3. Skill 與 MCP</a>
         <a href="#ch4">4. 挖懂參數</a>
         <a href="#ch5">5. 7 套模板</a>
-        <a href="#ch6">6. 24/7 Bot</a>
-        <a href="#ch7">7. 案例與 Q&amp;A</a>
-        <a href="#glossary">名詞小辭典</a>
-        <a href="examples/vcf-params-explainer.html" class="nav-pill">VCF 互動圖解</a>
+        <a href="#ch6">6. 生資防線</a>
+        <a href="#ch7">7. 24/7 Bot</a>
+        <a href="#ch8">8. 案例與 Q&amp;A</a>
+        <a href="#glossary">辭典</a>
+        <a href="examples/vcf-params-explainer.html" class="nav-pill">VCF 圖解</a>
         <a href="https://github.com/xu62u4u6/bioinfo-agent-guide" target="_blank" rel="noopener">Markdown 版</a>
       </nav>
     </div>
@@ -827,11 +892,19 @@
     <!-- 開頭速查區 -->
     <section class="section-block hero-block" aria-labelledby="hero-title">
       <h1 id="hero-title">生醫資訊研究人員的 AI Agent 實戰手冊</h1>
-      <p class="lead">給實驗室同仁的圖文互動指南：從單線對話寫程式，升級成不猜錯環境、防暗中算錯統計、懂資安邊界與背景自動化的日常工作流。</p>
+      <p class="lead">給實驗室同仁的圖文互動指南：從單線對話寫程式，升級成不猜錯環境、防暗中算錯統計、守住生資研究防線與背景自動化的日常工作流。</p>
+
+      <div id="lab0" class="lab0-strip">
+        <div class="lab0-info">
+          <strong>Lab 0：10 分鐘動手熱身</strong>
+          <span>先別急著開整套專案！<code>sandbox/</code> 內附一支藏了 2 個經典生資 bug 的小腳本，直接用你的 Agent 練習抓錯與寫測試。</span>
+        </div>
+        <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/tree/main/sandbox" target="_blank" rel="noopener" class="btn-secondary">前往 GitHub 練習 sandbox/</a>
+      </div>
 
       <div class="filter-bar" role="group" aria-label="依問題類型篩選速查表">
         <span class="filter-label">你現在卡在哪？</span>
-        <button type="button" class="filter-btn active" data-filter="all">全部狀況（10）</button>
+        <button type="button" class="filter-btn active" data-filter="all">全部狀況（13）</button>
         <button type="button" class="filter-btn" data-filter="align">對齊與規則</button>
         <button type="button" class="filter-btn" data-filter="science">防科學算錯</button>
         <button type="button" class="filter-btn" data-filter="scale">失憶、大檔與並行</button>
@@ -893,10 +966,25 @@
               <td>先用 <code>head -n 20</code> 看表頭，改寫 Python／Bash 腳本掃全檔只印摘要</td>
               <td><a href="#ch5" class="jump-link" data-tab="pb6">模板 6</a> ／ <a href="#qa-6" class="jump-link" data-qa="qa-6">Q6</a></td>
             </tr>
+            <tr class="pain-row" data-cat="scale">
+              <td>在國網中心（HPC / SLURM）沒 root 權限裝不了 Docker，又怕把運算塞爆共用登入節點</td>
+              <td>改用 Conda / Apptainer 封裝、把環境規範寫進 <code>AGENTS.md</code>，先抽小樣本跑通再送 <code>sbatch</code></td>
+              <td><a href="#ch6-hpc" class="jump-link">第 6 章（HPC 防線）</a></td>
+            </tr>
+            <tr class="pain-row" data-cat="science">
+              <td>寫 Paper 怕 AI 亂編文獻引用、貼到未脫敏臨床資料，或產出的圖表標籤重疊沒發現</td>
+              <td>文獻強制附原始 PMID / DOI 並用 Zotero / EndNote 鎖定 <code>.bib</code>；圖表啟用圖像檢查並經人手複核</td>
+              <td><a href="#ch6-paper" class="jump-link">第 6 章（文獻與圖表）</a></td>
+            </tr>
+            <tr class="pain-row" data-cat="align">
+              <td>Python 分析腳本每次改版都要人工重測，想加上自動化測試與 GitHub Actions CI/CD 把關</td>
+              <td>先請 AI 補齊最小測試案例，再套用現成 <code>ci-python.yml</code> 範本設定 push / PR 自動檢查</td>
+              <td><a href="#ch6-cicd" class="jump-link">第 6 章（CI/CD）</a></td>
+            </tr>
             <tr class="pain-row" data-cat="tools">
               <td>想讓 24/7 Bot 在背景自動巡邏排程或發通知，又怕半夜亂改正式檔案</td>
               <td>走「唯讀彙整 → 草稿人審 → 隔離容器」三階段導入，依需求挑 OpenClaw、Orca 或 <code>/loop</code></td>
-              <td><a href="#ch6" class="jump-link">第 6 章</a></td>
+              <td><a href="#ch7" class="jump-link">第 7 章</a></td>
             </tr>
           </tbody>
         </table>
@@ -1702,6 +1790,37 @@ def test_numerical_invariant(tmp_path):
         </div>
       </div>
 
+      <h3>多模型省額度分工</h3>
+      <p>高階模型額度有限，不要拿最貴的主力模型去做純格式整理或批次補測試；動手大改前也先請 AI 評估投入產出比（ROI），把額度留給最容易翻車的判斷環節。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>模型分級</th>
+              <th>適合交辦的任務</th>
+              <th>省額度做法</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>主力強模型</strong><br />（推理與架構力最高）</td>
+              <td>開工前架構規劃、棘手跨檔除錯、唯讀黑臉審查統計與邏輯</td>
+              <td>先把範圍收斂清楚、附最小重現案例再問，不讓強模型浪費額度讀整包 log</td>
+            </tr>
+            <tr>
+              <td><strong>輕量快模型</strong><br />（速度最快、成本低）</td>
+              <td>補寫重複性高的單元測試、繁中潤稿、機械式改檔與產生標準樣板</td>
+              <td>規格與邊界先由主力模型訂好，再交給快模型執行，最後用自動化測試驗收</td>
+            </tr>
+            <tr>
+              <td><strong>大改前先問 ROI</strong></td>
+              <td>準備大規模重構、跨多個模組改版，或導入新套件之前</td>
+              <td>先叫 AI 用 5 行比較「改造成本 vs 實質省下的時間與風險」，划算才動手</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <h3>工具操作速查（Claude Code ／ Codex）</h3>
       <p>工作流原則長期有效；下表列出常用指令與快捷鍵，細節若隨版本微調請以當下工具的 <code>--help</code> 為準。</p>
       <div class="table-wrap">
@@ -1749,20 +1868,178 @@ def test_numerical_invariant(tmp_path):
       </div>
     </section>
 
-    <!-- 第 6 章（新獨立章）：從 Agent 到 24/7 Bot——背景排程與自動巡邏 -->
+    <!-- 第 6 章：生資研究必備的 5 道防線 -->
     <section id="ch6" class="section-block" aria-labelledby="ch6-title">
-      <h2 id="ch6-title"><span class="chapter-tag">CH 06</span><span>從 Agent 到 24/7 Bot：背景排程與自動巡邏</span></h2>
+      <h2 id="ch6-title"><span class="chapter-tag">CH 06</span><span>生資研究必備的 5 道防線：環境、測試 CI/CD、國網 HPC、文獻與圖表</span></h2>
+      <p class="section-desc">程式碼跑得過，不代表整個研究交得出去。生醫資訊從套件環境、排程運算到論文寫作與出圖，這 5 道防線能幫你擋掉九成事後重工。</p>
+
+      <div class="diagram-frame">
+        <svg viewBox="0 0 840 264" role="img" aria-labelledby="svg6-guardrails-title svg6-guardrails-desc">
+          <title id="svg6-guardrails-title">圖解 6：生資研究 5 道防線把關流程</title>
+          <desc id="svg6-guardrails-desc">流程分為五關：第一關環境封裝（Conda、Docker、Apptainer）與大檔排除；第二關 Python pytest 與 GitHub Actions CI/CD 自動驗證；第三關國網中心 SLURM 先抽小樣本測通再送排程；第四關文獻證據分級、Zotero 與 EndNote 鎖定引用以及臨床個資脫敏；第五關圖表啟用圖像檢查並經過人手肉眼複核，通過後才能交付。</desc>
+          <defs>
+            <marker id="arrow-ch6-guard" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+            </marker>
+          </defs>
+
+          <!-- Top Row: Step 1 -> Step 2 -> Step 3 -->
+          <rect x="20" y="20" width="236" height="88" rx="6" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5" />
+          <text x="36" y="46" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#0F766E">1. 環境封裝與大檔紅線</text>
+          <text x="36" y="68" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">Conda / uv / Docker / Apptainer</text>
+          <text x="36" y="88" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">FASTQ / BAM 進 .gitignore</text>
+
+          <line x1="256" y1="64" x2="296" y2="64" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-ch6-guard)" />
+
+          <rect x="302" y="20" width="236" height="88" rx="6" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5" />
+          <text x="318" y="46" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#0F766E">2. 測試＋GitHub Actions</text>
+          <text x="318" y="68" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">每次 push / PR 自動跑 pytest</text>
+          <text x="318" y="88" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">CI/CD 擋下改壞的程式</text>
+
+          <line x1="538" y1="64" x2="578" y2="64" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-ch6-guard)" />
+
+          <rect x="584" y="20" width="236" height="88" rx="6" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5" />
+          <text x="600" y="46" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#B45309">3. 國網 SLURM 小樣本試跑</text>
+          <text x="600" y="68" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">不塞爆登入節點與共用空間</text>
+          <text x="600" y="88" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">小樣本測通後再送 sbatch</text>
+
+          <!-- Connector Step 3 -> Step 4 -->
+          <path d="M 702 108 L 702 132 L 138 132 L 138 150" stroke="#0F766E" stroke-width="1.8" fill="none" marker-end="url(#arrow-ch6-guard)" />
+
+          <!-- Bottom Row: Step 4 -> Step 5 -> Deliverable -->
+          <rect x="20" y="156" width="236" height="88" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+          <text x="36" y="182" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">4. 文獻與臨床資料防線</text>
+          <text x="36" y="204" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">附原始 PMID/DOI 與 .bib 檔</text>
+          <text x="36" y="224" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">臨床個資去識別化不上雲端</text>
+
+          <line x1="256" y1="200" x2="296" y2="200" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-ch6-guard)" />
+
+          <rect x="302" y="156" width="236" height="88" rx="6" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5" />
+          <text x="318" y="182" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#B45309">5. 圖表檢查＋人手複核</text>
+          <text x="318" y="204" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">特別啟用 Agent 圖像檢查</text>
+          <text x="318" y="224" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">最後必經一輪人手肉眼檢查</text>
+
+          <line x1="538" y1="200" x2="578" y2="200" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-ch6-guard)" />
+
+          <rect x="584" y="156" width="236" height="88" rx="6" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.5" />
+          <text x="600" y="182" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#15803D">5 關通過：可交付成果</text>
+          <text x="600" y="204" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">可重現管線與自動化測試</text>
+          <text x="600" y="224" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">文獻來源與圖表人手把關</text>
+        </svg>
+        <p class="diagram-caption">圖 6：從運算環境、CI/CD 驗證、國網排程到論文引用與圖表檢核，每一關都守住才算真正可重現的研究產出。</p>
+      </div>
+
+      <div id="ch6-env" class="guardrail-item">
+        <h3>防線 1：環境管理與大檔紅線</h3>
+        <p>生資分析最常卡在「在我電腦跑得過，換到實驗室伺服器或國網就套件衝突」，或者不小心把幾個 GB 的定序檔加進 Git 導致整包 repo 卡死。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>工具方案</th>
+                <th>需要 root 權限嗎？</th>
+                <th>適用機器</th>
+                <th>生資常見定位</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Conda ／ <code>uv</code></strong></td>
+                <td>不需要</td>
+                <td>筆電、實驗室伺服器、國網 HPC</td>
+                <td>快速隔離 Python／R 與生資命令行套件（<code>samtools</code>、<code>bcftools</code>）</td>
+              </tr>
+              <tr>
+                <td><strong>Docker</strong></td>
+                <td>通常需要（或加入 docker 群組）</td>
+                <td>個人工作站、雲端主機、GitHub Actions</td>
+                <td>把整套作業系統與工具版本封死成映像檔，確保任何人跑結果一致</td>
+              </tr>
+              <tr>
+                <td><strong><a href="#term-container" class="glossary-link">Apptainer</a></strong><br />（原 Singularity）</td>
+                <td>不需要（建置可在本機或遠端打包）</td>
+                <td>國網中心等共用 HPC 叢集</td>
+                <td>把 Docker 映像檔轉成單一 <code>.sif</code> 檔直接執行，無 root 也能重現容器環境</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-err">
+          <strong>大檔紅線：FASTQ / BAM / 大型 VCF 絕不上 Git</strong>
+          <p>開專案第一件事就先把 <code>*.fastq*</code>、<code>*.bam</code>、<code>*.bai</code>、<code>*.cram</code>、大型 <code>*.vcf.gz</code> 與原始輸出資料夾寫進 <code>.gitignore</code>。Git 只放程式碼、設定檔、流程腳本與幾 KB 的合成測試資料；萬一誤加幾 GB 大檔，立刻撤銷暫存或清歷史，不要硬推上遠端。</p>
+        </div>
+      </div>
+
+      <div id="ch6-cicd" class="guardrail-item">
+        <h3>防線 2：Python 測試＋GitHub Actions CI/CD</h3>
+        <p>自己改完腳本常常只測「當下在看的那一題」，卻沒發現順手改壞了另一個分析模組。把測試寫進 <code>tests/</code> 並接上 <a href="#term-cicd" class="glossary-link">CI/CD（GitHub Actions）</a>，只要你或協作者推上新 commit 或開 PR，GitHub 就會自動在乾淨環境重跑全部 <code>pytest</code>，沒過就直接標紅燈擋下來。</p>
+        <p>本手冊已附上一份可直接套用的設定範本：<a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/templates/ci-python.yml" target="_blank" rel="noopener"><code>templates/ci-python.yml</code>（點此查看 GitHub 範本）</a>，存成專案的 <code>.github/workflows/ci.yml</code> 就能上線。</p>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span class="prompt-title">一鍵複製指令：叫 AI 補齊測試並設定 GitHub Actions CI</span>
+            <button type="button" class="copy-btn" data-copy-target="copy-ch6-ci">複製指令</button>
+          </div>
+          <pre id="copy-ch6-ci">請檢查目前專案的 Python 分析模組：
+1. 先為核心過濾與統計函式補上幾 KB 的微型 pytest 單元測試（含正常案例與至少 2 個邊界陷阱案例），確定本地跑 pytest -v 全數通過。
+2. 參考 templates/ci-python.yml 幫我建立 .github/workflows/ci.yml（使用 uv 或 pip 安裝依賴並自動執行 pytest）。
+3. 只修改 tests/ 與 .github/workflows/ci.yml，完成後貼上本地測試輸出與預估 CI 執行步驟。</pre>
+        </div>
+      </div>
+
+      <div id="ch6-hpc" class="guardrail-item">
+        <h3>防線 3：遠端伺服器與國網中心（SLURM / HPC）紅線</h3>
+        <p>在<a href="#term-slurm" class="glossary-link">國網中心（HPC / SLURM）</a>等共用計算主機工作時，最重要原則是「別讓 AI 把共用登入節點（Login Node）或主目錄當成個人筆電隨便亂跑」：</p>
+        <ul>
+          <li><strong>嚴禁在登入節點跑重運算：</strong>登入節點只用來編輯程式、查目錄與送出排程（<code>sbatch</code>）；比對、組裝或大量檔案解壓縮一律送進計算節點或互動測試節點（<code>srun</code>），否則會影響全校／同組研究人員並被系統強制中斷。</li>
+          <li><strong>分清家目錄與 Scratch 空間：</strong>程式與設定檔放家目錄或專案目錄，動輒數百 GB 的暫存檔與中間輸出改寫進指定的 scratch 工作區，避免塞爆配額讓整個帳號無法登入。</li>
+          <li><strong>把 HPC 環境規則寫進 <code>AGENTS.md</code> 或 Skill：</strong>明確列出必須執行的 <code>module load</code> 指令、可用的 partition 名稱、帳務計畫欄位格式、scratch 路徑與「無 root 權限，一律用 Conda 或 Apptainer」，才不會讓 AI 一直猜 <code>apt-get</code> 或 <code>docker run</code>。</li>
+          <li><strong>先抽小樣本測通再送大批次：</strong>永遠先取 1 個小樣本（或前 10,000 條 reads）確認腳本能完整跑完、欄位與輸出無誤，並量出記憶體與時間估計後，再送出全樣本 <code>sbatch</code> 陣列任務。</li>
+        </ul>
+      </div>
+
+      <div id="ch6-paper" class="guardrail-item">
+        <h3>防線 4：寫 Paper／查文獻證據分級＋Zotero / EndNote＋臨床個資紅線</h3>
+        <p>AI 很擅長寫出讀起來頭頭是道的文獻回顧，但也很擅長把兩篇論文的作者、年份與結論拼湊在一起，製造出一篇「格式完全正確、實際根本不存在」的假論文。</p>
+        <ul>
+          <li><strong>強制附原始 PubMed / DOI 連結與證據分級：</strong>凡是要寫進論文草稿或簡報的生物醫學論點，一律要求 AI 附上可點擊查證的原始 PubMed PMID 或 DOI 連結，並明確標註「已讀全文查核」、「僅看摘要」或「待查證推論」。</li>
+          <li><strong>用 Zotero / EndNote 鎖定真實 <code>.bib</code>：</strong>文獻管理交回 Zotero 或 EndNote，先由人從正式資料庫匯入文獻並匯出真實 <code>references.bib</code>（或 RIS／XML），再讓 AI 只准引用這份檔案裡已經存在的 CiteKey，徹底封殺憑空捏造的引用條目。</li>
+          <li><strong>臨床個資未脫敏絕不上雲端 AI：</strong>含有病患姓名、身分證字號、病歷號、就診日期或可回推身分的臨床資料表，未完成去識別化前，嚴禁貼進任何雲端對話視窗或交給外部 Bot 處理。</li>
+        </ul>
+      </div>
+
+      <div id="ch6-figure" class="guardrail-item">
+        <h3>防線 5：圖表（Figure）雙重檢核</h3>
+        <p><strong>必須老實講：目前 Agent 看圖的可靠度，遠低於它讀文字跟程式碼的能力。</strong>AI 寫出繪圖腳本跑完沒有報錯，常常其實藏著「圖例被切掉一半、p 值星號標在空白處、散點重疊成一團或軸刻度字太小」等問題。</p>
+        <p>因此產出論文或報告圖表時，不能只叫 AI「畫完就結束」，必須<strong>特別啟用圖像檢查</strong>（請支援讀圖的 Agent 直接打開產出的 PNG／PDF 截圖自我審查），且<strong>最後一定要經過一輪研究人員人手肉眼檢查</strong>，確認數值與視覺都沒問題才放行。</p>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span class="prompt-title">一鍵複製指令：Figure 產圖後啟用圖像檢查清單</span>
+            <button type="button" class="copy-btn" data-copy-target="copy-ch6-fig">複製清單</button>
+          </div>
+          <pre id="copy-ch6-fig">圖表繪製腳本執行完成後，請不要直接回報完成。
+請實際讀取產出的圖片檔案（例如 figures/fig1.png），逐項檢核並回報真實看到的畫面狀況：
+1. 標題、座標軸名稱、單位、刻度數字與圖例（Legend）是否完整顯示，有無被裁切或互相重疊？
+2. 顏色對比是否足夠區分各分組，且沒有使用多餘裝飾元素？
+3. 圖上的樣本數（n）、顯著性標記或誤差線是否與原始統計摘要表完全一致？
+4. 若發現任何版面重疊、裁切或可疑異常，直接修改繪圖腳本重跑並重新讀圖確認，最後列出你已確認的項目與仍需我肉眼複核的細節。</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 7 章：從 Agent 到 24/7 Bot——背景排程與自動巡邏 -->
+    <section id="ch7" class="section-block" aria-labelledby="ch7-title">
+      <h2 id="ch7-title"><span class="chapter-tag">CH 07</span><span>從 Agent 到 24/7 Bot：背景排程與自動巡邏</span></h2>
       <p class="section-desc">當任務不需要人坐在螢幕前盯著看，而是希望 AI 定時巡檢伺服器任務、早晨彙整過夜分析結果，或在通訊軟體丟一句話就開工，就進到了 24/7 Bot 的階段。</p>
 
       <div class="diagram-frame">
-        <svg viewBox="0 0 840 246" role="img" aria-labelledby="svg6-bot-title svg6-bot-desc">
-          <title id="svg6-bot-title">圖解 6：互動式 Agent 與 24/7 Bot 運作流程差異</title>
-          <desc id="svg6-bot-desc">上半部為互動式 Agent，需要人盯著終端機下指令並陪跑；下半部為 24/7 Bot，由定時排程或聊天軟體觸發，在背景或隔離容器執行後，透過手機回報結果讓人審核。</desc>
+        <svg viewBox="0 0 840 246" role="img" aria-labelledby="svg7-bot-title svg7-bot-desc">
+          <title id="svg7-bot-title">圖解 7：互動式 Agent 與 24/7 Bot 運作流程差異</title>
+          <desc id="svg7-bot-desc">上半部為互動式 Agent，需要人盯著終端機下指令並陪跑；下半部為 24/7 Bot，由定時排程或聊天軟體觸發，在背景或隔離容器執行後，透過手機回報結果讓人審核。</desc>
           <defs>
-            <marker id="arrow-ch6-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <marker id="arrow-ch7-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B" />
             </marker>
-            <marker id="arrow-ch6-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <marker id="arrow-ch7-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
             </marker>
           </defs>
@@ -1773,14 +2050,14 @@ def test_numerical_invariant(tmp_path):
           <text x="36" y="70" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">人坐鎮終端機直接下指令</text>
           <text x="36" y="90" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#64748B">適合即時探索與對談除錯</text>
 
-          <line x1="230" y1="62" x2="280" y2="62" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-ch6-slate)" />
+          <line x1="230" y1="62" x2="280" y2="62" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-ch7-slate)" />
 
           <rect x="288" y="20" width="244" height="84" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
           <text x="304" y="48" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">當場改檔、跑測試、對談</text>
           <text x="304" y="70" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">每一步都可以隨時按鍵喊停</text>
           <text x="304" y="90" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#64748B">視窗一關，流程就結束</text>
 
-          <line x1="532" y1="62" x2="582" y2="62" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-ch6-slate)" />
+          <line x1="532" y1="62" x2="582" y2="62" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-ch7-slate)" />
 
           <rect x="590" y="20" width="230" height="84" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
           <text x="606" y="48" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">人看結果、決定是否 commit</text>
@@ -1793,21 +2070,21 @@ def test_numerical_invariant(tmp_path):
           <text x="36" y="186" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">排程時間到（Cron）</text>
           <text x="36" y="206" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">或 Telegram / Slack 傳訊</text>
 
-          <line x1="230" y1="180" x2="280" y2="180" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-ch6-teal)" />
+          <line x1="230" y1="180" x2="280" y2="180" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-ch7-teal)" />
 
           <rect x="288" y="136" width="244" height="88" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5" />
           <text x="304" y="164" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">背景或隔離容器自動執行</text>
           <text x="304" y="186" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">巡檢過夜運算、跑回歸測試</text>
           <text x="304" y="206" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">產出唯讀摘要或 Draft PR</text>
 
-          <line x1="532" y1="180" x2="582" y2="180" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-ch6-teal)" />
+          <line x1="532" y1="180" x2="582" y2="180" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-ch7-teal)" />
 
           <rect x="590" y="136" width="230" height="88" rx="6" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.5" />
           <text x="606" y="164" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#15803D">回報手機等人審核</text>
           <text x="606" y="186" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">早上看摘要或點 PR 審查</text>
           <text x="606" y="206" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">異常告警第一時間送達</text>
         </svg>
-        <p class="diagram-caption">圖 6：互動式 Agent 適合需要你即時拍板的開發；24/7 Bot 則把重複巡邏與過夜檢查交給背景排程。</p>
+        <p class="diagram-caption">圖 7：互動式 Agent 適合需要你即時拍板的開發；24/7 Bot 則把重複巡邏與過夜檢查交給背景排程。</p>
       </div>
 
       <h3>2026 年 12 月主流 Bot 比較表</h3>
@@ -1895,9 +2172,9 @@ def test_numerical_invariant(tmp_path):
       </div>
     </section>
 
-    <!-- 第 7 章：4 個真實翻車 Before / After 案例 ＋ 10 題救火 Q&A -->
-    <section id="ch7" class="section-block" aria-labelledby="ch7-title">
-      <h2 id="ch7-title"><span class="chapter-tag">CH 07</span><span>4 個真實翻車現場 ＋ 10 題救火 Q&amp;A</span></h2>
+    <!-- 第 8 章：4 個真實翻車 Before / After 案例 ＋ 10 題救火 Q&A -->
+    <section id="ch8" class="section-block" aria-labelledby="ch8-title">
+      <h2 id="ch8-title"><span class="chapter-tag">CH 08</span><span>4 個真實翻車現場 ＋ 10 題救火 Q&amp;A</span></h2>
       <p class="section-desc">以下整理自生醫分析與日常協作踩坑紀錄（已移除私有專案與環境細節），直接看翻車怎麼發生、又怎麼救回來。</p>
 
       <div id="case-1" class="case-item">
@@ -2066,7 +2343,7 @@ def test_numerical_invariant(tmp_path):
 
     <!-- 頁底附錄區：名詞白話小辭典 -->
     <section id="glossary" class="section-block" aria-labelledby="glossary-title">
-      <h2 id="glossary-title"><span class="chapter-tag">APPENDIX</span><span>名詞白話小辭典（12 個生醫新手常卡住的工程詞）</span></h2>
+      <h2 id="glossary-title"><span class="chapter-tag">APPENDIX</span><span>名詞白話小辭典（15 個生醫新手常卡住的工程詞）</span></h2>
       <p class="section-desc">看到文件裡的英文縮寫不用先去翻工程書，直接查這張雙欄白話對照表就夠用。</p>
 
       <div class="table-wrap">
@@ -2126,6 +2403,18 @@ def test_numerical_invariant(tmp_path):
               <td><strong>Baseline</strong><br />（基準線）</td>
               <td>動手加速或重構之前，先用舊版程式量好的「原本耗時與正確輸出檔」。有 Baseline 對照，才知道新版是真的變快還是偷偷算錯。</td>
             </tr>
+            <tr id="term-container">
+              <td><strong>Conda ／ Docker ／ Apptainer</strong><br />（環境與容器封裝）</td>
+              <td>把 Python、R 與生資分析工具版本打包隔離的做法。<code>Conda</code> 管理套件環境；<code>Docker</code> 封裝整套系統但多需系統管理員權限；<code>Apptainer</code>（原 Singularity）則能在沒有 root 權限的國網等 HPC 主機安全執行容器。</td>
+            </tr>
+            <tr id="term-slurm">
+              <td><strong>SLURM ／ HPC（登入節點）</strong><br />（高效能運算排程）</td>
+              <td>大型計算叢集用來分配 CPU 與記憶體的工作排程系統。登入節點只負責改程式和送出 <code>sbatch</code> 排程，真正跑分析必須交給計算節點執行，才不會拖慢整座主機。</td>
+            </tr>
+            <tr id="term-cicd">
+              <td><strong>CI/CD（GitHub Actions）</strong><br />（自動化測試與交付）</td>
+              <td>每次將程式推上 GitHub 或發起 PR 時，雲端會依照 <code>.github/workflows/</code> 的 YAML 腳本自動開出乾淨環境、執行 <code>pytest</code> 與格式檢查，確保合進主線的程式碼有經過驗證。</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -2136,14 +2425,17 @@ def test_numerical_invariant(tmp_path):
     <div class="footer-links">
       <a href="examples/vcf-params-explainer.html">VCF 互動圖解範例</a>
       <a href="https://github.com/xu62u4u6/bioinfo-agent-guide" target="_blank" rel="noopener">GitHub Repo（Markdown 總入口）</a>
+      <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/sandbox/README.md" target="_blank" rel="noopener">Lab 0 練習沙盒（sandbox/README.md）</a>
       <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/glossary.md" target="_blank" rel="noopener">名詞白話小辭典（Markdown）</a>
+      <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/templates/ci-python.yml" target="_blank" rel="noopener">Python CI 範本（ci-python.yml）</a>
       <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/chapters/01-what-is-agent.md" target="_blank" rel="noopener">01. Agent</a>
       <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/chapters/02-agents-md-and-hooks.md" target="_blank" rel="noopener">02. 規則與 Hook</a>
       <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/chapters/03-skills-and-mcp.md" target="_blank" rel="noopener">03. Skill 與 MCP</a>
       <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/chapters/04-dig-unfamiliar-tech.md" target="_blank" rel="noopener">04. 挖懂參數</a>
       <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/chapters/05-advanced-workflows.md" target="_blank" rel="noopener">05. 7 套模板</a>
-      <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/chapters/06-agents-to-bots.md" target="_blank" rel="noopener">06. 24/7 Bot</a>
-      <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/chapters/07-cases-and-qa.md" target="_blank" rel="noopener">07. 案例與 Q&amp;A</a>
+      <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/chapters/06-bioinfo-guardrails.md" target="_blank" rel="noopener">06. 生資防線</a>
+      <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/chapters/07-agents-to-bots.md" target="_blank" rel="noopener">07. 24/7 Bot</a>
+      <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/chapters/08-cases-and-qa.md" target="_blank" rel="noopener">08. 案例與 Q&amp;A</a>
     </div>
     <p>方法論參考來源：Lauren Tan（<code>@poteto</code>）的確定性護欄、Restate Before Acting、Delusional Prompting 與「Codebase 是比文件更好的引導」概念，Anthropic Claude Code 官方文件與 Boris Cherny 工作流，以及台大李宏毅老師《生成式 AI 導論》公開課程。</p>
   </footer>
