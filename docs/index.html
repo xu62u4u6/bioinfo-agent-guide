@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>生醫資訊 AI Agent 實戰手冊｜給實驗室的互動閱讀版</title>
   <meta name="description" content="給生醫資訊研究人員的 AI Agent 進階協作手冊：從文字接龍到指導教授審核視角、AGENTS.md 與 Hook 硬護欄、Skill 與 MCP 資安紅線、生資環境與 HPC／CI/CD／文獻圖表防線、24/7 Bot 導入與防暗中算錯工作流。" />
+  <link rel="canonical" href="https://dionic.xyz/bioinfo-agent-guide/" />
+  <link rel="alternate" type="text/plain" href="https://dionic.xyz/bioinfo-agent-guide/llms.txt" title="LLM-readable handbook summary" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Dion (dionic.xyz)" />
+  <meta property="og:title" content="生醫資訊 AI Agent 實戰手冊｜給實驗室的互動閱讀版" />
+  <meta property="og:description" content="給生醫資訊研究人員的 8 章互動指南 + Lab 0 練習：涵蓋 2026 主流 Agent 比較、AGENTS.md 規則與 Hook、Skill 與 MCP 資安、生資 HPC/CI/CD/圖表文獻防線與 24/7 Bot。" />
+  <meta property="og:url" content="https://dionic.xyz/bioinfo-agent-guide/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="生醫資訊 AI Agent 實戰手冊｜給實驗室的互動閱讀版" />
+  <meta name="twitter:description" content="從單線對話升級到防暗中算錯的生醫資訊 AI Agent 工作流，含 7 套可複製模板、Lab 0 沙盒與 VCF 互動圖解。" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://dionic.xyz/bioinfo-agent-guide/#guide","headline":"生醫資訊研究人員的 AI Agent 實戰手冊","description":"給生醫資訊與生醫研究人員的 AI Agent 協作實戰指南：AGENTS.md 與 Hook 護欄、Skill 與 MCP 資安、互動視覺化拆解生資參數、HPC/SLURM、Python 測試 CI/CD、文獻與圖表核對防線、24/7 Bot 導入。","url":"https://dionic.xyz/bioinfo-agent-guide/","inLanguage":"zh-Hant-TW","author":{"@type":"Person","@id":"https://dionic.xyz/#person","name":"Dion","alternateName":"Ding-Yang Liu","url":"https://dionic.xyz/"},"isPartOf":{"@type":"WebSite","@id":"https://dionic.xyz/#website","name":"Dion (dionic.xyz)","url":"https://dionic.xyz/"},"about":["Bioinformatics","AI Coding Agents","AGENTS.md","Model Context Protocol","Scientific Software Testing","HPC SLURM"],"codeRepository":"https://github.com/xu62u4u6/bioinfo-agent-guide"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"dionic.xyz","item":"https://dionic.xyz/"},{"@type":"ListItem","position":2,"name":"Tools 目錄","item":"https://dionic.xyz/tools"},{"@type":"ListItem","position":3,"name":"Bioinfo Agent Guide","item":"https://dionic.xyz/bioinfo-agent-guide/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"AGENTS.md 或 CLAUDE.md 應該寫多長、放什麼內容？","acceptedAnswer":{"@type":"Answer","text":"建議嚴格控制在 200 行以內，只放 AI 光看程式碼猜不到的專案事實（執行環境如 WSL2/Conda/Docker、最小測試指令、唯讀資料夾禁區）；特定任務 SOP 拆到 Skill，絕對不可違反的紅線交給 Hook 與 pytest/CI 硬擋。"}},{"@type":"Question","name":"Skill 跟 MCP 有什麼差別？安裝第三方 Skill 要注意什麼？","acceptedAnswer":{"@type":"Answer","text":"Skill 是教 Agent 怎麼做特定任務的 SOP 手冊（按需載入的提示與腳本），MCP（Model Context Protocol）則是連接外部資料庫、API 或系統的工具插座。安裝第三方 Skill 前必須先檢查 SKILL.md 與 scripts/ 原始碼，避免外洩私密資料或執行未授權指令。"}}]}]}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -102,12 +115,16 @@
       background-color: var(--accent-tint);
     }
 
-    /* Ecosystem Top Bar */
+    /* Ecosystem Top Bar (dionic.xyz ATCG signature) */
     .eco-bar {
-      background-color: #0F172A;
-      color: #CBD5E1;
-      font-size: 0.78rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      background-color: #0A0D0B;
+      background-image:
+        linear-gradient(90deg, rgba(10, 13, 11, 0.56) 0%, rgba(10, 13, 11, 0.28) 38%, rgba(10, 13, 11, 0.28) 72%, rgba(10, 13, 11, 0.56) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='44' viewBox='0 0 180 44'%3E%3Cg font-family='Consolas,monospace' font-size='11' letter-spacing='3'%3E%3Ctext x='4' y='13' fill='%2355ad72' fill-opacity='.34'%3EATGCTAGCGTTACGA%3C/text%3E%3Ctext x='12' y='27' fill='%2374cf91' fill-opacity='.24'%3ECGTATCGATGCTAGC%3C/text%3E%3Ctext x='0' y='41' fill='%2355ad72' fill-opacity='.30'%3ETAGCGAATGCTACGT%3C/text%3E%3C/g%3E%3C/svg%3E");
+      color: #D3E2D8;
+      font-size: 0.8rem;
+      border-bottom: 2px solid #55AD72;
     }
 
     .eco-inner {
@@ -121,31 +138,65 @@
     }
 
     .eco-bar a {
-      color: #CBD5E1;
+      color: #D3E2D8;
       text-decoration: none;
       font-weight: 500;
       white-space: nowrap;
       transition: color 0.15s ease;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
     }
 
     .eco-bar a:hover {
-      color: #5EEAD4;
+      color: #74CF91;
       text-decoration: none;
     }
 
     .eco-bar a.eco-home {
-      color: #F8FAFC;
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #F3FAF5;
+    }
+
+    .eco-bar .eco-br {
+      color: #9AA79F;
       font-weight: 600;
     }
 
+    .eco-bar .eco-name {
+      color: #55AD72;
+    }
+
+    .eco-bar a.eco-home:hover .eco-name {
+      color: #74CF91;
+    }
+
+    .eco-bar .eco-domain {
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: #9AA79F;
+      letter-spacing: 0;
+      margin-left: 7px;
+    }
+
     .eco-bar .eco-sep {
-      color: #475569;
+      color: #3C5244;
       user-select: none;
     }
 
     .eco-bar a[aria-current="page"] {
-      color: #5EEAD4;
+      color: #74CF91;
       font-weight: 700;
+      text-shadow: 0 0 10px rgba(85, 173, 114, 0.55);
+    }
+
+    @media (max-width: 600px) {
+      .eco-bar .eco-domain { display: none; }
+      .eco-inner { gap: 4px 10px; font-size: 0.75rem; }
     }
 
     /* Top Sticky Navigation */
@@ -910,7 +961,7 @@
 <body>
   <nav class="eco-bar" aria-label="dionic.xyz 站點生態系">
     <div class="eco-inner">
-      <a class="eco-home" href="https://dionic.xyz/">← dionic.xyz</a>
+      <a class="eco-home" href="https://dionic.xyz/" title="回到 dionic.xyz 主站"><span class="eco-br">&lt;</span><span class="eco-name">Dion</span><span class="eco-br">/&gt;</span><span class="eco-domain">dionic.xyz</span></a>
       <span class="eco-sep" aria-hidden="true">|</span>
       <a href="https://dionic.xyz/tools/">Tools 目錄</a>
       <a href="https://dionic.xyz/pymaftools/">pymaftools</a>
@@ -2556,7 +2607,8 @@ def test_numerical_invariant(tmp_path):
 
   <footer>
     <div class="footer-links">
-      <a href="https://dionic.xyz/" target="_blank" rel="noopener">主站（dionic.xyz）</a>
+      <a href="https://dionic.xyz/">← 回主站（dionic.xyz）</a>
+      <a href="https://dionic.xyz/tools/">Tools 目錄</a>
       <a href="https://github.com/xu62u4u6/bioinfo-agent-guide" target="_blank" rel="noopener">GitHub Repo（Markdown 總入口）</a>
       <a href="examples/vcf-params-explainer.html">VCF 互動圖解範例</a>
       <a href="https://github.com/xu62u4u6/bioinfo-agent-guide/blob/main/sandbox/README.md" target="_blank" rel="noopener">Lab 0 練習沙盒（sandbox/README.md）</a>

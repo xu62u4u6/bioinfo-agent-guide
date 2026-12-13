@@ -1,0 +1,25 @@
+# 生醫資訊研究人員的 AI Agent 實戰手冊（Bioinfo Agent Guide）
+
+> Practical Traditional Chinese interactive handbook for biomedical & bioinformatics researchers using 2026 AI coding agents (Claude Code, OpenAI Codex, Cursor, Google Antigravity, OpenCode) — covering AGENTS.md/CLAUDE.md guardrails, Hooks, Skills vs MCP security, scientific validation & CI/CD, HPC/SLURM etiquette, figure/literature audit red lines, and 24/7 research bots.
+
+- Interactive Web Handbook: https://dionic.xyz/bioinfo-agent-guide/
+- Interactive VCF Filter & Multi-Caller Explainer: https://dionic.xyz/bioinfo-agent-guide/examples/vcf-params-explainer.html
+- Source Repository (Markdown + Lab 0 Sandbox + CI Templates): https://github.com/xu62u4u6/bioinfo-agent-guide
+- Author & Main Hub: Dion (https://dionic.xyz/) · Tools Directory (https://dionic.xyz/tools)
+
+## Structure (Lab 0 + 8 Chapters)
+
+- **Lab 0 (10-minute Sandbox)**: Hands-on debugging exercise (`sandbox/`) with 2 classic bioinformatics bugs to practice AI-assisted verification and pytest writing.
+- **Ch 1. Agent & 2026 Landscape**: From next-token prediction to agentic loops; advisor-level verification mindset for graduate students; comparing Claude Code, Codex, Cursor, Antigravity, OpenCode.
+- **Ch 2. AGENTS.md / CLAUDE.md & Deterministic Hooks**: Keep project rule files under 200 lines; move non-negotiable guardrails into deterministic Hooks, tests, and CI rather than prose.
+- **Ch 3. Skills vs MCP & Security Red Lines**: SOP playbooks (Skills) vs external tool connectors (MCP); vetting third-party skills (`skills.sh`) and scripts before installation.
+- **Ch 4. Learning Unfamiliar Tools & Parameters**: Asking agents to generate visual diagrams and single-page interactive HTML explainers (e.g., VCF DP/AD/AF & multi-caller consensus bug demo) before writing production code.
+- **Ch 5. 7 Prompt Templates & Workflows**: Restate Before Acting, quantizing baseline ("normal") before ambitious refactors, parallel subagents, and context hygiene.
+- **Ch 6. Bioinformatics Guardrails**: Docker/Conda environments, HPC/SLURM (e.g., NCHC/Taiwania) job safety, Python pytest + GitHub Actions CI/CD, figure visual inspection checks, and literature evidence grading with EndNote/Zotero verification.
+- **Ch 7. From Interactive Agents to 24/7 Bots**: When and how to deploy always-on bots safely for scheduled lab monitoring and automation.
+- **Ch 8. Real Cases, Q&A & Plain-Language Glossary**: Concrete bioinformatics failure modes, codebase-as-guidance principles, and beginner-friendly terminology glossary.
+
+## Pages
+
+- https://dionic.xyz/bioinfo-agent-guide/ — Full 8-chapter interactive guide with pain-point filter matrix, SVG diagrams, copyable prompt templates, and glossary.
+- https://dionic.xyz/bioinfo-agent-guide/examples/vcf-params-explainer.html — Interactive somatic VCF DP/AD/AF threshold and multi-caller voting simulator demonstrating the `DP >= AD` bug trap.

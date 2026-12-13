@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VCF 過濾參數與多 Caller 合併互動圖解｜生醫資訊 AI Agent 實戰示範</title>
   <meta name="description" content="用互動表格與滑桿搞懂體細胞突變 VCF 的 DP、AD、AF 與多 Caller 共識合併邏輯，並親眼看懂把 AD 筆誤成 DP 的假陽性陷阱。" />
+  <link rel="canonical" href="https://dionic.xyz/bioinfo-agent-guide/examples/vcf-params-explainer.html" />
+  <link rel="alternate" type="text/plain" href="https://dionic.xyz/bioinfo-agent-guide/llms.txt" title="LLM-readable handbook summary" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Dion (dionic.xyz)" />
+  <meta property="og:title" content="VCF 過濾參數與多 Caller 合併互動圖解｜生醫資訊 AI Agent 實戰示範" />
+  <meta property="og:description" content="互動滑桿拆解體細胞突變 VCF 的 DP、AD、AF 與多工具投票規則，示範如何發現 AD/DP 筆誤造成的假陽性。" />
+  <meta property="og:url" content="https://dionic.xyz/bioinfo-agent-guide/examples/vcf-params-explainer.html" />
+  <meta name="twitter:card" content="summary" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://dionic.xyz/bioinfo-agent-guide/examples/vcf-params-explainer.html#explainer","headline":"VCF 過濾參數與多 Caller 合併互動圖解","description":"互動式教學工具，視覺化拆解體細胞突變 VCF 的 DP、AD、AF 門檻與多工具共識合併邏輯。","url":"https://dionic.xyz/bioinfo-agent-guide/examples/vcf-params-explainer.html","inLanguage":"zh-Hant-TW","author":{"@type":"Person","@id":"https://dionic.xyz/#person","name":"Dion","alternateName":"Ding-Yang Liu","url":"https://dionic.xyz/"},"isPartOf":{"@type":"WebSite","@id":"https://dionic.xyz/#website","name":"Dion (dionic.xyz)","url":"https://dionic.xyz/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"dionic.xyz","item":"https://dionic.xyz/"},{"@type":"ListItem","position":2,"name":"Bioinfo Agent Guide","item":"https://dionic.xyz/bioinfo-agent-guide/"},{"@type":"ListItem","position":3,"name":"VCF 過濾參數互動圖解","item":"https://dionic.xyz/bioinfo-agent-guide/examples/vcf-params-explainer.html"}]}]}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -85,6 +96,60 @@
       border-radius: 4px;
       border: 1px solid var(--border);
     }
+
+    /* Ecosystem Top Bar (dionic.xyz ATCG signature) */
+    .eco-bar {
+      position: relative;
+      background-color: #0A0D0B;
+      background-image:
+        linear-gradient(90deg, rgba(10, 13, 11, 0.56) 0%, rgba(10, 13, 11, 0.28) 38%, rgba(10, 13, 11, 0.28) 72%, rgba(10, 13, 11, 0.56) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='44' viewBox='0 0 180 44'%3E%3Cg font-family='Consolas,monospace' font-size='11' letter-spacing='3'%3E%3Ctext x='4' y='13' fill='%2355ad72' fill-opacity='.34'%3EATGCTAGCGTTACGA%3C/text%3E%3Ctext x='12' y='27' fill='%2374cf91' fill-opacity='.24'%3ECGTATCGATGCTAGC%3C/text%3E%3Ctext x='0' y='41' fill='%2355ad72' fill-opacity='.30'%3ETAGCGAATGCTACGT%3C/text%3E%3C/g%3E%3C/svg%3E");
+      color: #D3E2D8;
+      font-size: 0.8rem;
+      border-bottom: 2px solid #55AD72;
+    }
+
+    .eco-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 6px 20px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+    }
+
+    .eco-bar a {
+      color: #D3E2D8;
+      text-decoration: none;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+    }
+
+    .eco-bar a:hover {
+      color: #74CF91;
+      text-decoration: none;
+    }
+
+    .eco-bar a.eco-home {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #F3FAF5;
+    }
+
+    .eco-bar .eco-br { color: #9AA79F; font-weight: 600; }
+    .eco-bar .eco-name { color: #55AD72; }
+    .eco-bar a.eco-home:hover .eco-name { color: #74CF91; }
+    .eco-bar .eco-domain { font-family: var(--font-sans); font-size: 0.76rem; font-weight: 500; color: #9AA79F; margin-left: 7px; }
+    .eco-bar .eco-sep { color: #3C5244; user-select: none; }
+    .eco-bar a[aria-current="page"] { color: #74CF91; font-weight: 700; text-shadow: 0 0 10px rgba(85, 173, 114, 0.55); }
+    @media (max-width: 600px) { .eco-bar .eco-domain { display: none; } .eco-inner { gap: 4px 10px; font-size: 0.75rem; } }
 
     /* Top Bar */
     .topbar {
@@ -547,6 +612,16 @@
   </style>
 </head>
 <body>
+  <nav class="eco-bar" aria-label="dionic.xyz 站點生態系">
+    <div class="eco-inner">
+      <a class="eco-home" href="https://dionic.xyz/" title="回到 dionic.xyz 主站"><span class="eco-br">&lt;</span><span class="eco-name">Dion</span><span class="eco-br">/&gt;</span><span class="eco-domain">dionic.xyz</span></a>
+      <span class="eco-sep" aria-hidden="true">|</span>
+      <a href="https://dionic.xyz/tools/">Tools 目錄</a>
+      <a href="https://dionic.xyz/pymaftools/">pymaftools</a>
+      <a href="https://dionic.xyz/wes-pipeline/">WES Pipeline</a>
+      <a href="https://dionic.xyz/bioinfo-agent-guide/" aria-current="page">Agent Guide</a>
+    </div>
+  </nav>
   <header class="topbar">
     <div class="topbar-inner">
       <a href="../index.html" class="back-link">
@@ -559,7 +634,6 @@
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
         <span class="top-badge">第 4 章實戰示範頁</span>
         <a href="https://github.com/xu62u4u6/bioinfo-agent-guide" target="_blank" rel="noopener" style="font-size:0.875rem;font-weight:500;color:var(--text-muted);">GitHub</a>
-        <a href="https://dionic.xyz/" target="_blank" rel="noopener" style="font-size:0.875rem;font-weight:500;color:var(--text-muted);">dionic.xyz</a>
       </div>
     </div>
   </header>
