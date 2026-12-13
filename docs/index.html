@@ -102,6 +102,52 @@
       background-color: var(--accent-tint);
     }
 
+    /* Ecosystem Top Bar */
+    .eco-bar {
+      background-color: #0F172A;
+      color: #CBD5E1;
+      font-size: 0.78rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .eco-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 6px 20px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+    }
+
+    .eco-bar a {
+      color: #CBD5E1;
+      text-decoration: none;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .eco-bar a:hover {
+      color: #5EEAD4;
+      text-decoration: none;
+    }
+
+    .eco-bar a.eco-home {
+      color: #F8FAFC;
+      font-weight: 600;
+    }
+
+    .eco-bar .eco-sep {
+      color: #475569;
+      user-select: none;
+    }
+
+    .eco-bar a[aria-current="page"] {
+      color: #5EEAD4;
+      font-weight: 700;
+    }
+
     /* Top Sticky Navigation */
     .site-header {
       position: sticky;
@@ -862,6 +908,16 @@
   </style>
 </head>
 <body>
+  <nav class="eco-bar" aria-label="dionic.xyz 站點生態系">
+    <div class="eco-inner">
+      <a class="eco-home" href="https://dionic.xyz/">← dionic.xyz</a>
+      <span class="eco-sep" aria-hidden="true">|</span>
+      <a href="https://dionic.xyz/tools/">Tools 目錄</a>
+      <a href="https://dionic.xyz/pymaftools/">pymaftools</a>
+      <a href="https://dionic.xyz/wes-pipeline/">WES Pipeline</a>
+      <a href="https://dionic.xyz/bioinfo-agent-guide/" aria-current="page">Agent Guide</a>
+    </div>
+  </nav>
   <header class="site-header">
     <div class="header-inner">
       <a href="#top" class="brand">
@@ -884,7 +940,6 @@
         <a href="#glossary">辭典</a>
         <a href="examples/vcf-params-explainer.html" class="nav-pill">VCF 圖解</a>
         <a href="https://github.com/xu62u4u6/bioinfo-agent-guide" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://dionic.xyz/" target="_blank" rel="noopener">dionic.xyz</a>
       </nav>
     </div>
   </header>
