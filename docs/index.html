@@ -135,8 +135,14 @@
       padding: 5px 20px;
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 4px 14px;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .eco-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
 
     .eco-bar a {
@@ -196,9 +202,9 @@
       text-shadow: 0 0 10px rgba(85, 173, 114, 0.55);
     }
 
-    @media (max-width: 600px) {
-      .eco-bar .eco-domain { display: none; }
-      .eco-inner { gap: 4px 10px; font-size: 0.75rem; }
+    @media (max-width: 760px) {
+      .eco-bar .eco-domain, .eco-bar .eco-sib { display: none; }
+      .eco-inner { padding: 6px 16px; }
     }
 
     /* Top Sticky Navigation */
@@ -964,11 +970,12 @@
   <nav class="eco-bar" aria-label="dionic.xyz 站點生態系">
     <div class="eco-inner">
       <a class="eco-home" href="https://dionic.xyz/" title="回到 dionic.xyz 主站"><span class="eco-br">&lt;</span><span class="eco-name">Dion</span><span class="eco-br">/&gt;</span><span class="eco-domain">dionic.xyz</span></a>
-      <span class="eco-sep" aria-hidden="true">|</span>
-      <a href="https://dionic.xyz/tools/">Tools 目錄</a>
-      <a href="https://dionic.xyz/pymaftools/">pymaftools</a>
-      <a href="https://dionic.xyz/wes-pipeline/">WES Pipeline</a>
-      <a href="https://dionic.xyz/bioinfo-agent-guide/" aria-current="page">Agent Guide</a>
+      <div class="eco-links">
+        <a href="https://dionic.xyz/tools/">全部工具</a>
+        <a class="eco-sib" href="https://dionic.xyz/pymaftools/">pymaftools</a>
+        <a class="eco-sib" href="https://dionic.xyz/wes-pipeline/">WES Pipeline</a>
+        <a class="eco-sib" href="https://dionic.xyz/bioinfo-agent-guide/" aria-current="page">Agent Guide</a>
+      </div>
     </div>
   </nav>
   <header class="site-header">
